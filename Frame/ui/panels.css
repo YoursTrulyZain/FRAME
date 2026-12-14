@@ -1,0 +1,242 @@
+/* Shared surfaces and controls for the inspector, media picker and player. */
+#details, #player, dialog {
+  --surface: #101013;
+  --control: #1c1b20;
+  --edge: #353239;
+  --tint: color-mix(in srgb, var(--pink) 14%, var(--surface));
+  --accent-text: color-mix(in srgb, var(--pink) 68%, white);
+  --accent-edge: color-mix(in srgb, var(--pink) 46%, var(--edge));
+  --control-height: 36px;
+  scrollbar-color: #49454f transparent;
+  scrollbar-width: thin;
+  accent-color: var(--pink);
+}
+:is(#details, #player, dialog) :is(button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+#details select, #playerSources select, .source-link input, dialog textarea {
+  min-width: 0;
+  min-height: var(--control-height);
+  padding: 7px 10px;
+  border-radius: 8px;
+  color: #f2eff5;
+  border: 1px solid var(--edge);
+  background: var(--control);
+  font: inherit;
+  font-size: 13px;
+}
+:is(#details, #playerSources) select {
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+:is(#details, #playerSources) select:hover, .source-link input:hover, dialog textarea:hover {
+  border-color: var(--accent-edge);
+}
+#details .row button, dialog footer button, dialog input::file-selector-button, #player header button {
+  min-height: var(--control-height);
+  padding: 7px 13px;
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  background: var(--control);
+  color: #f5f3f7;
+  text-align: center;
+  font: 550 13px/1.35 "Segoe UI Variable","Segoe UI",sans-serif;
+}
+#details .row button:hover, dialog footer button:hover, dialog input::file-selector-button:hover,
+#player header button:hover {
+  background: #2a282f;
+  border-color: #524e59;
+}
+#details .row .primary, dialog footer .primary, #player header #back {
+  background: var(--pink);
+  border-color: transparent;
+  color: #180912;
+  font-weight: 650;
+}
+#details .row .primary:hover, dialog footer .primary:hover, #player header #back:hover {
+  background: color-mix(in srgb, var(--pink) 76%, white);
+}
+#details .row .primary:active, dialog footer .primary:active, #player header #back:active {
+  background: color-mix(in srgb, var(--pink) 85%, black);
+}
+
+/* The X is geometry, independent of a font's baseline or side bearings. */
+#details .hero {
+  padding: 58px 20px 14px;
+  background: var(--surface);
+}
+#details .hero:after {
+  background: linear-gradient(180deg, #0002, transparent 27%, #07060955 55%, var(--surface));
+}
+#details .hero h1 {
+  font-size: clamp(23px, 2.2vw, 32px);
+  letter-spacing: -.025em;
+  line-height: 1.14;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 10px #0009;
+}
+#details .close {
+  top: 14px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #ffffff40;
+  border-radius: 50%;
+  background: #0b0a0de6;
+  color: white;
+  font-size: 0;
+  line-height: 0;
+  box-shadow: 0 2px 8px #0004;
+}
+#details .close::before, #details .close::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 16px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+}
+#details .close::after { transform: rotate(-45deg); }
+#details .close:hover {
+  background: var(--tint);
+  color: var(--accent-text);
+  border-color: var(--pink);
+}
+#details .info > small { line-height: 1.5; }
+#details .info > p {
+  color: #d3ced8;
+  line-height: 1.55;
+  margin: 10px 0 14px;
+  max-height: 8em;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+#details .row { gap: 8px; }
+#details .info > .row button { font-size: 14px; min-height: 40px; }
+#details .info > .row .primary { flex: 1 1 auto; }
+#details .ep {
+  border: 1px solid transparent;
+  margin-block: 3px;
+  padding: 9px;
+  font-variant-numeric: tabular-nums;
+  scroll-margin-block: 6px;
+}
+#details .ep:hover { background: var(--control); }
+#details .ep.active {
+  background: var(--tint);
+  border-color: var(--accent-edge);
+  box-shadow: inset 3px 0 var(--pink);
+}
+#details .ep.active small { color: var(--accent-text); }
+#details .ep strong { margin-top: 2px; }
+#details .thumb { background: #28252d; }
+#details .thumb::after { text-shadow: 0 1px 3px #000; }
+#details .ep progress { height: 3px; border-radius: 4px; overflow: hidden; }
+#details .source-row { gap: 10px; align-items: end; }
+#details .source-row label { grid-template-columns: minmax(0, 1fr); }
+#details .source-row select { width: 100%; }
+#details .source-tools {
+  border-block: 1px solid var(--line);
+  padding-block: 14px 10px;
+  margin-block: 16px;
+}
+#details .source-extra { margin: 6px 0 0; }
+#details .source-extra summary { padding-block: 5px; color: #ccc6d2; }
+#details .source-extra summary::marker { color: var(--accent-text); }
+#details .source-extra summary:hover, #details .source-extra[open] summary {
+  color: var(--accent-text);
+}
+#details .source-link small { overflow-wrap: anywhere; }
+#details .source-link button {
+  padding: 6px 10px;
+  color: var(--accent-text);
+  margin-left: auto;
+}
+#details .source-link button:hover { background: var(--tint); }
+#details .source-chips button, #details .server-grid button {
+  min-height: 30px;
+  font-weight: 500;
+}
+#details :is(.server-grid, .source-chips) button:is(:hover, [aria-pressed=true]) {
+  color: var(--accent-text);
+  background: var(--tint);
+  border-color: var(--accent-edge);
+}
+#details .server-prefs { background: #151417; border-color: var(--edge); }
+#details .server-grid button { text-align: center; }
+
+/* Keep the player toolbar intact when the title is long or a server is pinned. */
+#player header {
+  padding: 10px 16px;
+  gap: 10px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+#player header > b {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+#player header #back { padding-inline: 16px; }
+#player header .next-source {
+  color: var(--accent-text);
+  border-color: var(--accent-edge);
+  background: var(--tint);
+}
+#player header .next-source:hover { border-color: var(--pink); }
+#playerSources { min-width: 0; margin-left: auto; }
+#playerSources select { margin: 0; }
+#playerSources .quality-badge { white-space: nowrap; }
+#screen :is(video, iframe) { display: block; }
+#player #status {
+  padding: 7px 16px;
+  line-height: 1.45;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+#player #status:empty { display: none; }
+@media (max-width: 1080px) {
+  #player header:has(#playerSources) { gap: 8px; }
+  #playerSources {
+    order: 1;
+    flex-basis: 100%;
+    margin: 0;
+  }
+  #playerSources .quality-badge { display: inline-block; }
+  #playerSources .next-source { margin-left: auto; }
+}
+
+/* Native media picker with a consistent file button and text field. */
+dialog {
+  width: min(460px, calc(100vw - 40px));
+  max-height: calc(100vh - 40px);
+  background: #141317;
+  border-color: var(--edge);
+  border-radius: 16px;
+  box-shadow: 0 24px 96px #000a;
+}
+dialog::backdrop { background: #050407c7; }
+dialog p { color: #cec9d4; }
+dialog input[type=file] { width: 100%; font-size: 13px; color: #c7c2cc; }
+dialog input::file-selector-button { margin-right: 10px; cursor: pointer; }
+dialog textarea {
+  margin-block: 14px 8px;
+  line-height: 1.5;
+  resize: vertical;
+  min-height: 76px;
+  max-height: 28vh;
+}
+dialog small { line-height: 1.5; }
+dialog footer { gap: 8px; }
+dialog footer .primary { flex: 0 0 100px; }
+dialog footer #sample { margin-right: auto; }

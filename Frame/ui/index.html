@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://v3-cinemeta.strem.io; img-src https: data:; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; script-src 'self' https://www.youtube.com; frame-src https://nxsha.space https://bingeapi.st https://vidrock.net https://stellar.rip https://vidlink.pro https://vidnest.fun https://vidora.ac https://nhdapi.com https://embedwave.cc https://vidsrc.sh https://autoembed.me https://www.youtube.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>FRAME</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="volume.css"><link rel="stylesheet" href="shield.css"></head>
+<body>
+<aside><button id="brand" aria-controls="navigation" title="Collapse navigation"><svg viewBox="0 0 32 32" width="30"><rect x="2" y="4" width="28" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path fill="currentColor" d="M12 10L23 16L12 22Z"/></svg><b>FRAME</b></button><nav aria-label="Library" id="navigation"></nav><button id="open" aria-label="Open media" title="Open media"><i></i><span>Open media</span></button></aside>
+<section id="shell">
+<header><label id="find"><i></i><input id="query" type="search" placeholder="Search titles or original names" aria-label="Search catalogue"><kbd>Ctrl K</kbd></label>
+<label id="filter">Playable only<input type="checkbox" id="only"></label></header>
+<div id="split"><main><div id="tools"></div><div id="message"></div><div id="feed"></div></main><section id="details" aria-label="Title details" hidden></section></div>
+</section>
+<dialog id="add"><form><h2>Open media</h2><p>Choose a video on this PC or paste a direct HTTPS video address. Add a backup of the same edition on a second line.</p>
+<input type="file" id="file" accept="video/*"><textarea placeholder="https://…/film.mp4" rows="3"></textarea><small>Links are used for this session only. Files must be reopened after restart.</small>
+<footer><button type="button" id="sample">Test clip</button><button type="button" id="cancel">Cancel</button><button class="primary">Play</button></footer></form></dialog>
+<section id="player" hidden><header><button id="back">Back</button><b></b><button id="youtube" hidden>Open on YouTube ↗</button><button id="next">Next episode ›</button></header><div id="screen"></div><div id="status"></div></section>
+<dialog id="shieldDialog" aria-labelledby="shieldTitle">
+  <h2 id="shieldTitle">Ad blocking</h2>
+  <label for="shieldToggle"><span id="shieldEngine">Playback protection</span><input type="checkbox" role="switch" id="shieldToggle" disabled aria-describedby="shieldState"></label>
+  <p id="shieldState" role="status">Checking availability…</p>
+  <small>Applies to all sources inside FRAME. If a video won’t start, try turning off ad blocking and reopening the video. Pop-up windows stay blocked.</small>
+  <footer><button class="primary" id="shieldDone">Done</button></footer>
+</dialog>
+<script src="quality.js"></script><script src="sources.js"></script><script src="app.js"></script><script src="browse.js"></script><script src="features.js"></script><script src="volume.js"></script><script src="shield.js"></script><script src="start.js"></script></body></html>

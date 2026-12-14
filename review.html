@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRAME • Design review</title>
+<style>
+*{box-sizing:border-box}body{background:#101215;color:#fafafa;font:15px "Segoe UI",sans-serif;margin:0 auto;padding:16px 3vw;max-width:1800px}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}
+strong{letter-spacing:.25em}span,footer{color:#a2adb9;font-size:13px}button,a{color:inherit;font:inherit;background:none;border:0;border-radius:6px;padding:8px 13px;cursor:pointer}button:hover,a:hover{background:#272b30}button[aria-pressed=true]{background:#bef7ff;color:#101215}
+img{display:block;max-width:100%;max-height:calc(100vh - 155px);margin:16px auto;border:1px solid #34383d;border-radius:8px}footer{max-width:1400px;margin:auto}p{margin:0;color:white;font-size:15px}
+</style>
+<header><strong>FRAME</strong><nav><button>1　Home</button><button>2　Charts</button><button>3　Episodes</button></nav><span>Design study　 /　 Use ← → to compare</span></header>
+<main><img alt="FRAME concept"></main>
+<footer><p></p><a target="_blank">Full resolution ↗</a></footer>
+<script>
+const views=[
+['home','Resume first. Keep trending, latest, top rated and critics’ picks within reach.'],
+['charts','Compare ratings, vote counts and running times without opening each film.'],
+['episodes','Keep your browsing position while choosing a season or resuming an episode.']];
+let index=0;
+const buttons=[...document.querySelectorAll('button')];
+function show(i){
+ index=(i+views.length)%views.length;
+ const [name,caption]=views[index];
+ document.querySelector('img').src=document.querySelector('a').href='concepts/'+name+'.png';
+ document.querySelector('img').alt=name+' desktop mockup';
+ document.querySelector('p').textContent=caption;
+ buttons.forEach((b,j)=>b.setAttribute('aria-pressed',j===index));
+}
+buttons.forEach((b,j)=>b.onclick=()=>show(j));
+onkeydown=e=>{if(e.key==='ArrowRight')show(index+1);if(e.key==='ArrowLeft')show(index-1);if(/^[123]$/.test(e.key))show(+e.key-1)};
+show(0)
+</script></html>

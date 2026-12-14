@@ -1,0 +1,1 @@
+FRAME includes the unmodified [Volume Control](https://github.com/Chaython/volumecontrol) page-audio-hook.js (Git blob 6628e758dc60daa0a92d499e3e35e7fae601dc7a, ISC, see LICENSE). The desktop adapter in bridge.js uses bridge protocol 3. Update the hook and license together and retest both native media and embedded players.
