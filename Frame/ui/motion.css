@@ -108,3 +108,29 @@ dialog[open]::backdrop { animation:dim 160ms ease }
  #advanced[hidden] {opacity:0;transform:translateY(-4px)}
  #player:not([hidden]) {animation:dim 170ms ease}
 }
+.libraryItem { position:relative; min-width:0 }
+.libraryItem .card { width:100% }
+.results.removable .columns,.results .libraryItem .card { padding-right:50px }
+.libraryRemove {
+ position:absolute; top:50%; right:4px; transform:translateY(-50%);
+ width:40px; height:40px; display:grid; place-items:center; color:var(--muted); border-radius:50%
+}
+.libraryRemove::before,.libraryRemove::after {
+ content:""; grid-area:1/1; width:16px; height:2px; background:currentColor;
+ border-radius:2px; transform:rotate(45deg)
+}
+.libraryRemove::after { transform:rotate(-45deg) }
+.grid .libraryRemove { top:5px; right:5px; transform:none; width:34px; height:34px; color:white; background:#050508df; border:1px solid #ffffff38 }
+.libraryItem .libraryRemove:is(:hover,:focus-visible) { color:var(--accent); background:var(--tint) }
+.removalNotice {
+ position:absolute; bottom:16px; left:50%; transform:translateX(-50%); z-index:4;
+ display:flex; align-items:center; gap:14px; width:max-content; max-width:calc(100% - 28px);
+ background:var(--bg); border:1px solid var(--accent-edge); box-shadow:0 8px 26px #0009;
+ border-radius:12px; padding:6px 8px 6px 16px; font-size:14px
+}
+.removalNotice span { overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2 }
+.removalNotice button { padding:11px 12px; color:var(--accent); background:var(--tint); font-weight:600 }
+@media (pointer:coarse) {
+ .libraryItem .libraryRemove { width:44px; height:44px; right:1px }
+ .grid .libraryRemove { right:4px }
+}

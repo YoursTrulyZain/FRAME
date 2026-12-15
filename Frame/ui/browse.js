@@ -136,11 +136,80 @@ function card(m){
  if(chosen===m)b.classList.add('selected')
  return b
 }
+// record() replaces the seen entry on playback, clearing a Continue dismissal.
+const removalNotice=el('div','removalNotice')
+removalNotice.hidden=true
+removalNotice.setAttribute('role','status')
+$('#split').append(removalNotice)
+let removalTimer
+function dismissRemoval(){
+ clearTimeout(removalTimer)
+ removalNotice.hidden=true
+ removalNotice.replaceChildren()
+}
+function removeFromLibrary(m,control){
+ const id=m.id,seen=db.seen[id],last=db.last[id]
+ if(!seen)return
+ const history=page==='History'
+ const progress=history?Object.entries(db.progress).filter(([k])=>k.startsWith(id+':')):[]
+ const dismissed=history?undefined:{...seen,hiddenFromContinue:true}
+ const index=Array.from(feed.querySelectorAll('.libraryRemove')).indexOf(control)
+ function remove(){
+  if(history){
+   delete db.seen[id];delete db.last[id]
+   for(const [k] of progress)delete db.progress[k]
+  }else db.seen[id]=dismissed
+ }
+ function restore(){
+  db.seen[id]=seen
+  if(history){
+   db.last[id]=last
+   for(const [k,value] of progress)db.progress[k]=value
+  }
+ }
+ function persist(change,rollback){
+  change()
+  try{save();return true}catch{
+   rollback()
+   dismissRemoval()
+   removalNotice.textContent='Could not save changes. Check local storage.'
+   removalNotice.hidden=false
+   removalTimer=setTimeout(dismissRemoval,6000)
+   return false
+  }
+ }
+ if(!persist(remove,restore))return
+ if(chosen?.id===id)closeInfo()
+ dismissRemoval()
+ render()
+ const remaining=feed.querySelectorAll('.libraryRemove')
+ ;(remaining[index]||remaining[index-1]||feed.querySelector('button'))?.focus({preventScroll:true})
+ const label=el('span','',m.name+(history?' removed from history and progress cleared.':' removed from Continue.'))
+ label.title=label.textContent
+ const undo=button('Undo',()=>{
+  dismissRemoval()
+  // Never overwrite newer progress if playback resumed during the undo window.
+  if(db.seen[id]!==dismissed||!persist(restore,remove))return
+  render()
+  feed.querySelector('.card[data-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true})
+ })
+ removalNotice.replaceChildren(label,undo)
+ removalNotice.hidden=false
+ removalTimer=setTimeout(dismissRemoval,10000)
+}
+function libraryItem(m){
+ const row=el('div','libraryItem')
+ const remove=button('',()=>removeFromLibrary(m,remove),'libraryRemove')
+ remove.title=page==='Continue'?'Remove from Continue and keep progress':'Remove from History and clear progress'
+ remove.setAttribute('aria-label',remove.title+' · '+m.name)
+ row.append(card(m),remove)
+ return row
+}
 let catalogueCache
 function population(){
  const history=Object.values(db.seen).sort((a,b)=>b.at-a.at).map(x=>entries.get(x.id)).filter(Boolean)
  if(page==='History')return history
- if(page==='Continue')return history.filter(m=>!lastProgress(m)?.done)
+ if(page==='Continue')return history.filter(m=>!db.seen[m.id].hiddenFromContinue&&!lastProgress(m)?.done)
  if(page==='Watchlist')return Object.keys(db.saved).reverse().map(id=>entries.get(id)).filter(Boolean)
  if(page==='Pakistani')return pak
  if(page==='Anime'||page==='Bollywood')return sections[page]
@@ -247,7 +316,9 @@ function render(){
  }
  head.append(el('span','','Quality'));box.append(head)
  }
- for(const m of pool.slice(slice*limit,(slice+1)*limit))box.append(card(m))
+ const removable=page==='Continue'||page==='History'
+ box.classList.toggle('removable',removable)
+ for(const m of pool.slice(slice*limit,(slice+1)*limit))box.append(removable?libraryItem(m):card(m))
  const pager=el('div','pager')
  const prev=button('‹  Previous',()=>{slice--;main.scrollTop=0;render();revealFeed()}),next=button('Next  ›',()=>{slice++;main.scrollTop=0;render();revealFeed()})
  prev.disabled=slice===0;next.disabled=(slice+1)*limit>=total

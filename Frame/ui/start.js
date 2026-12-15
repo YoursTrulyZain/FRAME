@@ -102,6 +102,36 @@ if(location.search==='?test'){
  $('#brand').click();await wait(300)
  check(rail.offsetWidth===railWidth,'Sidebar restored')
  log.push(document.title);log.push('Popular '+hot.length+' new '+latest.length)
+ {
+  const before=JSON.stringify(db),priorLayout=layout
+  const demo={id:'removal-test',name:'Library test',type:'series'}
+  const v={season:1,episode:2},other={season:1,episode:1}
+  entries.set(demo.id,demo)
+  try{
+   only.checked=false
+   db.saved[demo.id]=demo
+   db.progress[key(demo,other)]={pos:30,total:30,done:true}
+   watch={m:demo,v};record(10,40);watch=null
+   layout='list';navigate('Continue')
+   const remove=()=>feed.querySelector('[data-id="removal-test"] + .libraryRemove').click()
+   remove()
+   check(!results.includes(demo)&&lastProgress(demo).pos===10&&db.seen[demo.id],'Dismiss Continue without clearing progress')
+   removalNotice.querySelector('button').click()
+   check(results.includes(demo),'Undo Continue removal')
+   remove()
+   watch={m:demo,v};record(20,40);watch=null
+   render()
+   check(results.includes(demo),'Playback restores dismissed title')
+   layout='grid';navigate('History');remove()
+   const saved=JSON.parse(localStorage.library)
+   check(!results.includes(demo)&&!saved.seen[demo.id]&&!(demo.id in saved.last)&&!saved.progress[key(demo,v)]&&!saved.progress[key(demo,other)]&&saved.saved[demo.id],'History removes all progress and preserves Watchlist')
+   removalNotice.querySelector('button').click()
+   check(results.includes(demo)&&lastProgress(demo).pos===20&&db.progress[key(demo,other)].done,'Undo History restores episode progress')
+  }finally{
+   watch=null;dismissRemoval();layout=priorLayout
+   entries.delete(demo.id);Object.assign(db,JSON.parse(before));save()
+  }
+ }
  only.checked=false;navigate('Bollywood')
  check(results.length>3000&&results.every(x=>x.langName==='Hindi'),'Hindi '+results.length)
  filters.rating.value='8+';filters.from.value='2010';render()

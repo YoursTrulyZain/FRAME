@@ -38,6 +38,8 @@ For a local video or direct browser-compatible link, select Subtitles in the pla
 
 ## Browse and filter
 
+In Continue or History, use the × on a row or poster to remove that title. Removing from Continue keeps your history and resume position until you play the title again. Removing from History also clears all episode progress and removes the title from Continue. Both actions preserve your Watchlist and offer Undo for ten seconds.
+
 Use List for sortable columns or Grid for adjustable posters. More filters includes year, duration, original language where indexed, watch status, configured provider and named presets. Saving an existing preset name updates it. Anime and Bollywood combine their local indexes with language-filtered TVmaze suggestions. Discover searches Cinemeta, TVmaze and IMDb suggestions alongside the local index. The latest sort uses release year. Top rated includes IMDb-rated titles and TMDB films with 100 or more votes. Hover ratings for their origin. Critics’ picks is curated.
 
 FRAME v1.2 includes about 99,700 browsable titles, including 6,047 anime entries and 7,456 Hindi films and series. In Discover or Movies, type at least two characters to search another 522,724 films in a compressed archive. The archive returns all exact matches and up to 1,500 partial matches per query. Search by title, original title or IMDb ID. Language tags refer to the original production language. Audio and subtitle tracks depend on the player. See [catalogue attribution](Frame/ui/CATALOGUE-CREDITS.md) for the adapted movie and [TVmaze](https://www.tvmaze.com/api) data.
