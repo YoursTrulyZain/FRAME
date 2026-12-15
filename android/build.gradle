@@ -1,0 +1,67 @@
+plugins { id 'com.android.application' version '9.1.0' }
+
+def webAssets = tasks.register('prepareWeb', Sync) {
+    from('../Frame/ui') {
+        exclude 'fixtures/**','window.js','start.js','archive-worker.js'
+        // AAPT expands .gz and drops the suffix. Preserve the archive's gzip bytes.
+        rename 'film-archive[.]gz', 'film-archive.bin'
+        filesMatching('index.html') {
+            filter { line -> line.replace('<script src="window.js"></script>', '<link rel="stylesheet" href="phone.css"><script src="platform.js"></script>')
+                .replace('src="start.js"', 'src="phone.js"')
+                .replace('this PC', 'this phone')
+                .replace("content=\"width=device-width\"", "content=\"width=device-width,initial-scale=1\"")
+            }
+        }
+    }
+    from('../Frame/VolumeControl') { into 'audio' }
+    from('../probe/flower.mp4')
+    from('web')
+    into layout.buildDirectory.dir('generated/web')
+}
+
+android {
+    namespace 'io.github.yourstrulyzain.frame'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.yourstrulyzain.frame'
+        minSdk 29
+        targetSdk 36
+        versionCode = (project.findProperty('frameVersionCode') ?: '1').toInteger()
+        versionName = project.findProperty('frameVersion') ?: '0.1.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        if (System.getenv('FRAME_KEYSTORE')) {
+            localRelease {
+                storeFile file(System.getenv('FRAME_KEYSTORE'))
+                storePassword System.getenv('FRAME_SIGNING_PASSWORD')
+                keyAlias 'frame'
+                keyPassword System.getenv('FRAME_SIGNING_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release {
+            if (System.getenv('FRAME_KEYSTORE')) signingConfig signingConfigs.localRelease
+        }
+    }
+    sourceSets.main.assets.srcDir('build/generated/web')
+    androidResources { noCompress += ['bin','mp4'] }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+tasks.named('preBuild') { dependsOn webAssets }
+dependencies {
+    androidTestImplementation 'androidx.test:runner:1.6.2'
+    androidTestImplementation 'androidx.test:core:1.6.1'
+    androidTestImplementation 'androidx.test.ext:junit:1.2.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.webkit:webkit:1.14.0'
+    implementation 'androidx.media3:media3-exoplayer:1.7.1'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.7.1'
+    implementation 'androidx.media3:media3-ui:1.7.1'
+}
