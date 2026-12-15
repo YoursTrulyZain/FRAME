@@ -4,8 +4,5 @@
 #updateDialog p {font-size:16px;line-height:1.4}
 #updateDialog progress {width:100%;accent-color:var(--pink);margin-bottom:12px}
 #updateDialog small {display:block;color:var(--muted)}
-#updateDialog .account {display:flex;gap:18px;margin-top:14px}
-#updateDialog .account button {font-size:13px;padding:4px 0;color:var(--accent-text);background:transparent}
-#updateDialog .account button:hover {text-decoration:underline}
 #updateDialog footer {justify-content:flex-end;margin-top:14px}
 #updateDialog footer .primary {flex:0 0 auto}

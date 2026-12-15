@@ -4,13 +4,11 @@ Run dist/Frame.exe with its neighbouring files in place. To rebuild on Windows w
 
 Select Pakistani or search Tamasha House. These six shows use 398 distinct official uploads indexed from [ARY Digital](https://www.youtube.com/@ARYDigitalasia/playlists), including [Tamasha 4](https://www.youtube.com/playlist?list=PLb2aaNHUy_gGzVNwpEjEeTyVOrhQ7POlw) and [Tamasha 5](https://www.youtube.com/playlist?list=PLb2aaNHUy_gFnvw1smmSWWqyrGQtG0E3P). This is a snapshot. Playback uses the [YouTube iframe API](https://developers.google.com/youtube/iframe_api_reference). External browser playback does not sync back. YouTube may display ads or restrict playback.
 
-## Private updates
+## Updates
 
-Install v1.1.0 once by extracting the portable ZIP into a writable folder. Playback requires no GitHub credentials. To enable update checks on each PC, open **Updates → Connect GitHub**. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new?name=FRAME%20updates&contents=read) for the repository owner, select **Only select repositories → YoursTrulyZain/FRAME**, and grant **Contents → Read-only**. Choose an expiration date and paste the token into the native Windows prompt. Avoid granting write access.
+Download [FRAME for Windows x64](https://github.com/YoursTrulyZain/FRAME/releases/latest/download/FRAME-Windows-x64.zip), extract the whole ZIP into a writable folder and run Frame.exe. Install v1.1.1 or newer once to enable checks without signing in. If you created a GitHub token just for FRAME, you can revoke it in GitHub settings.
 
-FRAME uses Windows DPAPI for the current user to encrypt the token in `%LOCALAPPDATA%/FrameDesktop/updates.dpapi`. The token stays out of WebView2. Disconnect removes the local copy and stops automatic checks. Revoke the token in GitHub settings to invalidate it. Change token in FRAME when it expires.
-
-FRAME checks the [latest private release](https://github.com/YoursTrulyZain/FRAME/releases/latest) at startup and every six hours while running. **Download update** verifies the GitHub asset size, SHA-256 digest and assembly version. Close other copies before choosing **Restart & install**. The installer replaces packaged files and attempts to restore the originals on a copy or immediate restart failure. Profile data stays in LocalAppData. The checksum relies on the trustworthiness of the release publisher and GitHub account.
+FRAME checks [public releases](https://github.com/YoursTrulyZain/FRAME/releases/latest) at startup and every six hours. Use **Updates → Check now** for a manual check. **Download update** verifies the asset size, SHA-256 digest and assembly version. Close other copies before choosing **Restart & install**. The installer attempts to restore the originals on a copy or immediate restart failure. Profile data stays in LocalAppData.
 
 For maintainers, bump the project version, publish for win-x64 with `--self-contained true`, and zip the enclosing FRAME directory. Publish a stable `vMAJOR.MINOR.PATCH` release with the asset name `FRAME-Windows-x64.zip` and matching assembly version. Run `dotnet run --project UpdateTests -- path/to/FRAME-Windows-x64.zip` to exercise the release client with simulated GitHub responses and test rollback.
 
@@ -90,7 +88,3 @@ This tests the media clock and video dimensions. It does not verify visible fram
 4. Benchmark startup, memory and idle CPU on Windows 11 before committing to the proposed performance budgets.
 
 Proceed with the catalogue and native playback design. Broad account-free playback of commercial releases remains unproven.
-
-
-
-

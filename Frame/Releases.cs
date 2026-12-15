@@ -11,16 +11,15 @@ static class Releases {
     const string Asset="FRAME-Windows-x64.zip";
     public static readonly Version Current=Version.Parse(typeof(Releases).Assembly.GetName().Version!.ToString(3));
 
-    static HttpRequestMessage Request(string path,string token,bool binary=false) {
+    static HttpRequestMessage Request(string path,bool binary=false) {
         var message=new HttpRequestMessage(HttpMethod.Get,Api+path);
-        message.Headers.Authorization=new("Bearer",token);
         message.Headers.UserAgent.ParseAdd($"FRAME/{Current}");
         message.Headers.Accept.ParseAdd(binary?"application/octet-stream":"application/vnd.github+json");
         return message;
     }
 
-    public static async Task<Release> Latest(HttpClient client,string token,CancellationToken ct) {
-        using var req=Request("latest",token);
+    public static async Task<Release> Latest(HttpClient client,CancellationToken ct) {
+        using var req=Request("latest");
         using var response=await client.SendAsync(req,ct);
         response.EnsureSuccessStatusCode();
         using var doc=JsonDocument.Parse(await response.Content.ReadAsStreamAsync(ct));
@@ -40,11 +39,11 @@ static class Releases {
         throw new InvalidDataException();
     }
 
-    public static async Task Prepare(HttpClient client,string token,Release release,string stage,
+    public static async Task Prepare(HttpClient client,Release release,string stage,
                                     IProgress<int> progress,CancellationToken ct) {
         Directory.CreateDirectory(stage);
         var path=Path.Combine(stage,"package.zip");
-        using(var req=Request($"assets/{release.AssetId}",token,true))
+        using(var req=Request($"assets/{release.AssetId}",true))
         using(var response=await client.SendAsync(req,HttpCompletionOption.ResponseHeadersRead,ct)) {
             response.EnsureSuccessStatusCode();
             await using var stream=await response.Content.ReadAsStreamAsync(ct);

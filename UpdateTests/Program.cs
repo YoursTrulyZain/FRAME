@@ -11,6 +11,14 @@ static void Assert(bool ok,string label) {
     Console.WriteLine("PASS "+label);
 }
 try {
+    if(args is ["--live"]) {
+        using var anonymous=new HttpClient(new HttpClientHandler { UseCookies=false });
+        var published=await Releases.Latest(anonymous,default);
+        Console.WriteLine($"Public release v{published.Version}");
+        await Releases.Prepare(anonymous,published,PathFor("public"),new Progress<int>(),default);
+        Assert(File.Exists(PathFor("public/FRAME/Frame.exe")),"anonymous download and package verification");
+        return;
+    }
     var zip=File.ReadAllBytes(args.Single());
     var hash=Convert.ToHexString(SHA256.HashData(zip));
     using var package=new MemoryStream(zip);
@@ -22,14 +30,14 @@ try {
         assets=new[]{new {id=123,name="FRAME-Windows-x64.zip",size=zip.Length,state="uploaded",digest="sha256:"+hash}}
     });
     using var client=new HttpClient(new Fixture(meta,zip));
-    var release=await Releases.Latest(client,"fixture",default);
+    var release=await Releases.Latest(client,default);
     Assert(release.Version>Releases.Current,"new version discovered");
     var progress=new Progress<int>();
-    await Releases.Prepare(client,"fixture",release,PathFor("stage"),progress,default);
+    await Releases.Prepare(client,release,PathFor("stage"),progress,default);
     Assert(File.Exists(PathFor("stage/FRAME/Frame.exe")),"verified portable package");
     async Task Reject(Release bad,string name) {
         try {
-            await Releases.Prepare(client,"fixture",bad,PathFor(name),progress,default);
+            await Releases.Prepare(client,bad,PathFor(name),progress,default);
             throw new Exception("Accepted "+name);
         } catch(InvalidDataException){Console.WriteLine("PASS rejected "+name);}
     }
@@ -50,7 +58,7 @@ try {
 
 sealed class Fixture(string metadata,byte[] zip):HttpMessageHandler {
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,CancellationToken token) {
-        if(request.Headers.Authorization?.Parameter!="fixture" || request.RequestUri?.Host!="api.github.com")throw new Exception("unexpected request");
+        if(request.Headers.Authorization!=null || request.RequestUri?.Host!="api.github.com")throw new Exception("unexpected request");
         HttpContent content=request.RequestUri.AbsolutePath switch {
             "/repos/YoursTrulyZain/FRAME/releases/latest"=>new StringContent(metadata),
             "/repos/YoursTrulyZain/FRAME/releases/assets/123"=>new ByteArrayContent(zip),
