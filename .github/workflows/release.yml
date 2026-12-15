@@ -1,0 +1,57 @@
+name: Release FRAME
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Keep fast consecutive pushes from competing for the same patch version.
+concurrency:
+  group: frame-stable-release
+  queue: max
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    if: github.repository == 'YoursTrulyZain/FRAME' && github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Choose next release version
+        id: next
+        run: |
+          $version = ./packaging/Get-ReleaseVersion.ps1
+          if ($version) {
+            "version=$version" >> $env:GITHUB_OUTPUT
+            Write-Host "Building FRAME v$version"
+          } else {
+            Write-Host "This commit is already covered by a release."
+          }
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: steps.next.outputs.version != ''
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build Windows x64 portable ZIP and test the updater
+        if: steps.next.outputs.version != ''
+        env:
+          VERSION: ${{ steps.next.outputs.version }}
+        run: ./packaging/Build-Portable.ps1 -Version $env:VERSION -Output "$env:RUNNER_TEMP/portable"
+
+      - name: Upload, verify and publish stable release
+        if: steps.next.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.next.outputs.version }}
+        run: ./packaging/Publish-Release.ps1 -Version $env:VERSION

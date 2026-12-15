@@ -10,7 +10,13 @@ Download [FRAME for Windows x64](https://github.com/YoursTrulyZain/FRAME/release
 
 FRAME checks [public releases](https://github.com/YoursTrulyZain/FRAME/releases/latest) at startup and every six hours. Use **Updates → Check now** for a manual check. **Download update** verifies the asset size, SHA-256 digest and assembly version. Close other copies before choosing **Restart & install**. The installer attempts to restore the originals on a copy or immediate restart failure. Profile data stays in LocalAppData.
 
-For maintainers, bump the project version, publish for win-x64 with `--self-contained true`, and zip the enclosing FRAME directory. Publish a stable `vMAJOR.MINOR.PATCH` release with the asset name `FRAME-Windows-x64.zip` and matching assembly version. Run `dotnet run --project UpdateTests -- path/to/FRAME-Windows-x64.zip` to exercise the release client with simulated GitHub responses and test rollback.
+## Publishing updates
+
+Every push to `main` triggers [Release FRAME](https://github.com/YoursTrulyZain/FRAME/actions/workflows/release.yml). Use a feature branch for work that isn't ready to release. The Windows runner builds the self-contained x64 ZIP, checks its assembly version and required files, and runs the updater tests. It publishes a stable release only after GitHub confirms the uploaded ZIP's size and SHA-256 digest.
+
+The workflow increments the highest stable tag's patch number. To start a new minor or major version, set a higher three-part version in `Frame/Frame.csproj` before pushing. The workflow injects the release version during publishing without committing back to the repository. Failed runs can be retried from Actions. A commit already included in the latest tag is skipped.
+
+To build and test locally, run `./packaging/Build-Portable.ps1 -Version 1.2.0 -Output "$PWD/diagnostics/test-build"` in PowerShell 7 with a fresh output directory. Run `dotnet run --project UpdateTests -- --live` to download and verify the latest public ZIP without installing it.
 
 ## Desktop controls
 

@@ -1,0 +1,19 @@
+FRAME for Windows 11 x64
+
+Extract the entire ZIP into a writable folder, open FRAME and run Frame.exe.
+Keep the files together. The .NET desktop runtime is included. If needed,
+install the Microsoft Edge WebView2 Evergreen Runtime from Microsoft.
+https://developer.microsoft.com/microsoft-edge/webview2/
+
+History and preferences stay under %LOCALAPPDATA%\FrameDesktop on this PC.
+Online playback requires an internet connection.
+
+Ad blocking is enabled by default. Use the shield to change it, then reopen
+the video. Pop-ups stay blocked. Leave uBOL.zip in place. It contains
+uBlock Origin Lite for Edge, its GPLv3 license and build instructions.
+https://github.com/uBlockOrigin/uBOL-home
+https://github.com/gorhill/uBlock
+
+FRAME checks for updates at launch and every six hours. Open Updates to
+check manually, download a verified update and choose Restart & install.
+No GitHub account or token is required.
