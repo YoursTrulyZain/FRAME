@@ -46,12 +46,12 @@ jobs:
       - name: Build Windows x64 portable ZIP and test the updater
         if: steps.next.outputs.version != ''
         env:
-          VERSION: ${{ steps.next.outputs.version }}
-        run: ./packaging/Build-Portable.ps1 -Version $env:VERSION -Output "$env:RUNNER_TEMP/portable"
+          FRAME_RELEASE_VERSION: ${{ steps.next.outputs.version }}
+        run: ./packaging/Build-Portable.ps1 -Version $env:FRAME_RELEASE_VERSION -Output "$env:RUNNER_TEMP/portable"
 
       - name: Upload, verify and publish stable release
         if: steps.next.outputs.version != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.next.outputs.version }}
-        run: ./packaging/Publish-Release.ps1 -Version $env:VERSION
+          FRAME_RELEASE_VERSION: ${{ steps.next.outputs.version }}
+        run: ./packaging/Publish-Release.ps1 -Version $env:FRAME_RELEASE_VERSION
