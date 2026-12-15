@@ -4,7 +4,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.Wpf;
 using System.Windows.Media;
 
-class FrameWindow : Window {
+partial class FrameWindow : Window {
     readonly WebView2 view = new();
     const string origin = "https://frame.example/";
     readonly bool test = Environment.GetCommandLineArgs().Contains("--test");
@@ -25,6 +25,7 @@ class FrameWindow : Window {
         MinWidth=840; MinHeight=560;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
         Background=new SolidColorBrush(Color.FromRgb(10,10,12));
+        ConfigureFrame();
         Content=view;
         view.DefaultBackgroundColor=System.Drawing.Color.FromArgb(10,10,12);
         Loaded+=Start;
@@ -60,13 +61,14 @@ class FrameWindow : Window {
                 var msg=args.WebMessageAsJson.Trim('"');
                 if(!msg.StartsWith("meta:"))return;
                 var route=msg[5..];
+                var lookup=CatalogueLookup.Url(route);
                 bool servers=route is "servers/movie" or "servers/tv";
                 var quality=System.Text.RegularExpressions.Regex.IsMatch(route,@"^info/(movie/tt[0-9]{5,12}|tv/tt[0-9]{5,12}(/[0-9]{1,5}/[0-9]{1,5})?)\.json$");
-                if(!servers && !quality && !System.Text.RegularExpressions.Regex.IsMatch(route,@"^(catalog|meta)/(movie|series)/[a-zA-Z0-9%_=.!~'()*-]+(/[a-zA-Z0-9%_=.!~'()*-]+)?\.json$"))return;
+                if(lookup==null && !servers && !quality && !System.Text.RegularExpressions.Regex.IsMatch(route,@"^(catalog|meta)/(movie|series)/[a-zA-Z0-9%_=.!~'()*-]+(/[a-zA-Z0-9%_=.!~'()*-]+)?\.json$"))return;
                 string json;
                 try {
-                    var url=servers?"https://nxsha.space/api/ItsNitroX/servers?type="+route[8..]:
-                        (quality?"https://vidsrc.sh/":"https://v3-cinemeta.strem.io/")+route;
+                    var url=lookup??(servers?"https://nxsha.space/api/ItsNitroX/servers?type="+route[8..]:
+                        (quality?"https://vidsrc.sh/":"https://v3-cinemeta.strem.io/")+route);
                     json=await http.GetStringAsync(url);
                 }catch(System.Net.Http.HttpRequestException ex) when(quality && ex.StatusCode==System.Net.HttpStatusCode.NotFound){json="{\"status_code\":404}";}
                 catch(Exception){json="null";}
@@ -95,26 +97,21 @@ class FrameWindow : Window {
                         core.PostWebMessageAsJson(System.Text.Json.JsonSerializer.Serialize(new {failedPlayer=name}));
                 };
             };
-            WindowState before=WindowState.Normal;
-            core.ContainsFullScreenElementChanged+=(_,_)=>{
-                if(core.ContainsFullScreenElement){
-                    before=WindowState; WindowState=WindowState.Normal;
-                    WindowStyle=WindowStyle.None; WindowState=WindowState.Maximized;
-                } else {WindowStyle=WindowStyle.SingleBorderWindow; WindowState=before;}
-            };
+            ConnectFrame(core);
+            ConnectSites(core,env);
             core.WebMessageReceived+=(_,a)=>{
                 if(a.Source!=origin+"index.html")return;
                 var msg=a.WebMessageAsJson.Trim('"');
                 if(msg.StartsWith("guide:",StringComparison.Ordinal)){
                     var target=msg[6..];
-                    if(target!="schedule" && target!="filler" && !System.Text.RegularExpressions.Regex.IsMatch(target,@"^tt[0-9]+$"))return;
+                    if(target!="schedule" && target!="filler" && target!="tvmaze" && !System.Text.RegularExpressions.Regex.IsMatch(target,@"^tt[0-9]+$"))return;
                     var slug=target switch {
                         "tt2560140"=>"attack-titan", "tt0388629"=>"one-piece",
                         "tt0877057"=>"death-note", "tt9335498"=>"demon-slayer-kimetsu-no-yaiba",
                         "tt12343534"=>"jujutsu-kaisen", "tt1355642"=>"fullmetal-alchemist-brotherhood",
                         "tt0988824"=>"naruto-shippuden", _=>""
                     };
-                    var address=target=="schedule"?"https://animeschedule.net/":"https://www.animefillerlist.com/shows/"+slug;
+                    var address=target=="tvmaze"?"https://www.tvmaze.com/":target=="schedule"?"https://animeschedule.net/":"https://www.animefillerlist.com/shows/"+slug;
                     try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address){UseShellExecute=true}); }
                     catch(System.ComponentModel.Win32Exception){MessageBox.Show("Could not open your browser.","FRAME");}
                     return;
@@ -127,9 +124,9 @@ class FrameWindow : Window {
                 foreach(var host in new[]{"control.example","ad.doubleclick.net"})
                     core.SetVirtualHostNameToFolderMapping(host,Path.Combine(AppContext.BaseDirectory,"ui","fixtures"),CoreWebView2HostResourceAccessKind.DenyCors);
                 core.WebMessageReceived+=async (_,a)=>{
-                    if(a.Source!=origin+"index.html?test")return;
+                    if(a.Source!=origin+"index.html?test"||a.WebMessageAsJson.StartsWith('{'))return;
                     var message=a.TryGetWebMessageAsString();
-                    if(message.StartsWith("meta:")||message.StartsWith("shield:"))return;
+                    if(message.StartsWith("meta:")||message.StartsWith("shield:")||message.StartsWith("window:"))return;
                     File.WriteAllText("result.txt",message);
                     using(var stream=File.Create("frame-test.png"))
                         await core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png,stream);

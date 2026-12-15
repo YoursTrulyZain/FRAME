@@ -24,9 +24,17 @@ function request(path){
  return item.promise.finally(()=>{clearTimeout(timeout);pending.delete(path)})
 }
 function store(m){
+ if(typeof m?.id!=='string')return
+ if(m.id==='tt22493090')m={...m,id:'tt7914040'}
  if(!/^tt\d+$/.test(m.id)&&!m.id.startsWith('ary-'))return
  const old=entries.get(m.id)||{}
  const item=Object.assign(old,Object.fromEntries(Object.entries(m).filter(([,value])=>value!=null&&value!=='')),{poster:m.poster||old.poster||'https://images.metahub.space/poster/small/'+m.id+'/img',background:m.background||old.background||'https://images.metahub.space/background/medium/'+m.id+'/img'})
+ // IMDb and TVmaze now use tt7914040 for FOX's US edition. Some catalogues
+ // still index it as tt22493090 and omit its TMDB link from the current ID.
+ if(m.id==='tt7914040')Object.assign(item,{host:'Rob Lowe',moviedb_id:231730,mazeId:69603,country:'United States',
+   poster:'https://images.metahub.space/poster/small/tt22493090/img',
+   background:'https://images.metahub.space/background/medium/tt22493090/img'})
+ if(old.folded)delete old.folded
  entries.set(m.id,item)
  return item
 }
@@ -58,7 +66,7 @@ async function inspect(m,preferred){
  const hero=el('div','hero')
  const close=button('×',closeInfo,'close')
  close.title='Close details (Esc)';close.ariaLabel='Close details'
- hero.append(el('h1','',m.name));image(hero,m.background)
+ hero.append(el('h1','',m.name));image(hero,m.background||'https://images.metahub.space/background/medium/'+m.id+'/img')
  const body=el('div','info'),actions=el('div','row')
  const dock=el('div','close-dock');dock.append(close)
  info.replaceChildren(dock,hero,body)
@@ -78,7 +86,7 @@ async function inspect(m,preferred){
  }
  update()
  if(m.type==='movie')actions.append(start)
- actions.append(saveBtn)
+ actions.append(saveBtn,button('More sites',()=>openDirectory(m,activeEpisode),'more-sites'))
  const meta=el('small'),desc=el('p','','Loading details…'),list=el('div')
  body.append(meta,desc,actions);redraw=mountSources(body,m,()=>activeEpisode);body.append(list)
  if(!m.id.startsWith('ary-')&&!m.loaded){
@@ -88,7 +96,21 @@ async function inspect(m,preferred){
  if(data?.id===m.id){store(data);m.loaded=true;rememberId(m);if(m.type==='movie')redraw()}
  }catch{const note=body.querySelector('.source-note:last-of-type');if(note&&!tmdb(m))note.textContent='More providers require a catalogue match.';list.append(button('Reload details',()=>inspect(m),'more'))}
  }
- meta.textContent=[m.releaseInfo,m.runtime,m.langName||m.country,m.imdbRating?'IMDb ★ '+m.imdbRating:m.tmdb?'TMDB ★ '+m.tmdb:''].filter(Boolean).join('   ·   ')
+ if(id!==infoToken)return
+ if(m.mazeId&&!m.videos?.some(v=>v.season>0&&v.episode>0)){
+   try{
+     const episodes=await request('episodes/'+m.mazeId)
+     if(id!==infoToken)return
+     m.videos=episodes.filter(e=>e.season>0&&e.number>0).map(e=>({
+       id:m.id+':'+e.season+':'+e.number,season:e.season,episode:e.number,name:e.name,
+       released:e.airstamp||e.airdate,thumbnail:e.image?.medium
+     }))
+     if(m.videos.length)m.loaded=true
+   }catch{}
+ }
+ if(id!==infoToken)return
+ meta.textContent=[m.releaseInfo,m.runtime,m.langName,m.country,m.host&&'Hosted by '+m.host,m.imdbRating?'IMDb ★ '+m.imdbRating:m.tmdb?'TMDB ★ '+m.tmdb:''].filter(Boolean).join('   ·   ')
+ if(m.mazeId)list.append(button('TVmaze ↗',()=>chrome.webview.postMessage('guide:tvmaze'),'more'))
  desc.textContent=m.description||'Details currently unavailable.'
  if(m.type==='movie')return
  const videos=(m.videos||[]).filter(v=>v.season>0&&v.episode>0).sort((a,b)=>a.season-b.season||a.episode-b.episode)

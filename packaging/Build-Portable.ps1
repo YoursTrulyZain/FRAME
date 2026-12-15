@@ -15,7 +15,8 @@ if ($LASTEXITCODE) { throw 'Desktop publish failed.' }
 Copy-Item -LiteralPath "$PSScriptRoot/START HERE.txt" -Destination $folder
 $assembly = [Reflection.AssemblyName]::GetAssemblyName("$folder/Frame.dll")
 if ($assembly.Version.ToString(3) -ne $Version) { throw 'Assembly version mismatch.' }
-foreach ($file in 'Frame.exe','coreclr.dll','WebView2Loader.dll','ui/index.html','ui/updates.js','ui/flower.mp4','VolumeControl/page-audio-hook.js','VolumeControl/bridge.js','uBOL.zip') {
+foreach ($file in 'Frame.exe','coreclr.dll','WebView2Loader.dll','ui/index.html','ui/updates.js','ui/flower.mp4','VolumeControl/page-audio-hook.js','VolumeControl/bridge.js','uBOL.zip',
+    'ui/tvmaze.json','ui/film-archive.gz','ui/archive-worker.js','ui/CATALOGUE-CREDITS.md','ui/sites.json','ui/directory.js','ui/window.js','ui/window.css','ui/directory.css') {
     if (!(Test-Path -LiteralPath "$folder/$file" -PathType Leaf)) { throw "Missing $file" }
 }
 [IO.Compression.ZipFile]::CreateFromDirectory($folder,$zip,[IO.Compression.CompressionLevel]::Optimal,$true)

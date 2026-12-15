@@ -103,6 +103,7 @@ function reset(){
  only.checked=false;localStorage.only='false';refresh()
 }
 function navigate(name){
+ archiveWorker?.terminate();archiveWorker=null
  clearTimeout(searchTimer);version++;page=name;query.value='';queryResults=[];message.textContent='';closeInfo()
  chart='Popular';filters.type.value='';filters.language.value='';filters.sort.value=''
  if(['Continue','Watchlist','History'].includes(name)){for(const input of Object.values(filters))input.value='';presetMenu.value='';presetName.value=''}
@@ -123,8 +124,8 @@ function card(m){
  const b=button('',()=>inspect(m),'card')
  b.dataset.id=m.id;b.title=m.name
  const art=el('div','art',m.name),desc=el('div','description')
- image(art,m.poster)
- desc.append(el('strong','',m.name),el('small','',[m.type==='movie'?'Film':'Series',m.langName||m.country,genreList(m).slice(0,2).join(', ')].filter(Boolean).join('  ·  ')))
+ image(art,m.poster||'https://images.metahub.space/poster/small/'+m.id+'/img')
+ desc.append(el('strong','',m.name),el('small','',[m.type==='movie'?'Film':'Series',m.langName||m.country,m.host||m.stars||genreList(m).slice(0,2).join(', ')].filter(Boolean).join('  ·  ')))
  if(p){desc.append(el('small','current',code(v)+(p.done?'   ✓ Finished':'   '+time(p.pos)+' / '+time(p.total))),progress(p))}
  const rate=el('span','rating',score(m)?'★ '+score(m).toFixed(1):'—')
  rate.title=m.imdbRating?'IMDb':m.tmdb?'TMDB':'Unrated'
@@ -135,6 +136,7 @@ function card(m){
  if(chosen===m)b.classList.add('selected')
  return b
 }
+let catalogueCache
 function population(){
  const history=Object.values(db.seen).sort((a,b)=>b.at-a.at).map(x=>entries.get(x.id)).filter(Boolean)
  if(page==='History')return history
@@ -142,16 +144,32 @@ function population(){
  if(page==='Watchlist')return Object.keys(db.saved).reverse().map(id=>entries.get(id)).filter(Boolean)
  if(page==='Pakistani')return pak
  if(page==='Anime'||page==='Bollywood')return sections[page]
- const pool=chart==='Critics’ picks'?sections[chart]:unique([...hot,...latest,...sections['Top rated'],...library,...pak])
  const type=page==='Movies'?'movie':page==='TV Shows'?'series':''
- return type?pool.filter(m=>m.type===type):pool
+ if(chart==='Critics’ picks'&&!query.value.trim())return sections[chart].filter(m=>!type||m.type===type)
+ if(!catalogueCache||catalogueCache.hot!==hot||catalogueCache.latest!==latest||catalogueCache.library!==library){
+  const all=unique([...hot,...latest,...sections['Top rated'],...library,...pak])
+  catalogueCache={hot,latest,library,all,movie:all.filter(m=>m.type==='movie'),series:all.filter(m=>m.type==='series')}
+ }
+ return catalogueCache[type||'all']
+}
+const foldTitle=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').replace(/[\s\p{P}]+/gu,' ').trim()
+function titleMatch(m,q){
+ const name=m.folded??=foldTitle(m.name)
+ return name.includes(q)||m.id===q||m.original&&foldTitle(m.original).includes(q)||
+  (m.host||m.stars)&&foldTitle(m.name+' '+(m.host||m.stars)).includes(q)||
+  m.id==='ary-Tamasha'&&'tamasha house tamasha ghar'.includes(q)
+}
+function relevance(m,q){
+ const name=m.folded??=foldTitle(m.name)
+ return m.id===q?-1:name===q?(m.host?0:1):name.startsWith(q)?2:name.includes(q)?3:4
 }
 function render(){
  guides.hidden=page!=='Anime'
  const scoped=['Anime','Bollywood','Pakistani','Watchlist','Continue','History'].includes(page)
- const q=query.value.toLowerCase().trim()
+ const q=foldTitle(query.value)
  title.textContent=page==='Bollywood'?'Bollywood · Hindi':page==='Pakistani'?'Pakistani shows':page==='Continue'?'Continue watching':page
- query.placeholder=scoped?'Search within '+page:'Search movies, shows and original names'
+ query.placeholder=scoped?'Search within '+page:'Search titles, original names or IMDb IDs'
+ query.title=scoped?query.placeholder:'Search the local index and live catalogues. Enter two or more characters in Discover or Movies to include the extended film archive.'
  tabs.hidden=!!q||!['Discover','Movies','TV Shows','Anime','Bollywood'].includes(page)
  tabs.lastChild.hidden=scoped
  ;[...tabs.children].forEach(b=>{b.classList.toggle('on',b.textContent===chart);b.setAttribute('aria-pressed',b.textContent===chart)})
@@ -160,10 +178,13 @@ function render(){
  const f=Object.fromEntries(Object.entries(filters).map(([k,v])=>[k,v.value]))
  let pool=population()
  if(q){
- if(!scoped&&chart==='Critics’ picks')pool=library.filter(m=>page==='Discover'||m.type===(page==='Movies'?'movie':'series'))
- const matches=pool.filter(m=>[m.name,m.original,m.id==='ary-Tamasha'?'Tamasha House Tamasha Ghar':''].some(x=>x?.toLowerCase().includes(q)))
- pool=scoped?matches:unique([...matches,...queryResults.filter(m=>page==='Discover'||m.type===(page==='Movies'?'movie':'series'))])
+ const matches=pool.filter(m=>titleMatch(m,q))
+ pool=unique([...matches,...queryResults.filter(m=>page==='Discover'||page==='Anime'||page==='Bollywood'||m.type===(page==='Movies'?'movie':'series'))])
+ if(!f.sort)pool.sort((a,b)=>relevance(a,q)-relevance(b,q))
  }
+ // All TV and film providers are determined by the available identifier types.
+ // Cache eligibility by format instead of building every embed URL per card.
+ const eligible=new Map()
  pool=pool.filter(m=>{
  if(f.type&&f.type!==(m.type==='movie'?'Film':'Series'))return false
  if(f.genre&&!genreList(m).includes(f.genre))return false
@@ -176,7 +197,14 @@ function render(){
  if(!tabs.hidden&&chart==='Top rated'&&(!score(m)||(!m.imdbRating&&m.votes<100)))return false
  if(f.route){
   const ary=m.id.startsWith('ary-')
-  if(f.route==='Direct'?!directLinks.has(key(m,v)):f.route==='YouTube'?!ary:ary)return false
+ if(f.route==='Direct'){if(!directLinks.has(key(m,v)))return false}
+ else if(f.route==='YouTube'){if(!ary)return false}
+ else {
+  if(ary)return false
+  const format=m.type+!!tmdb(m)
+  if(!eligible.has(format))eligible.set(format,availableSources(m,v).some(s=>s.label===f.route))
+  if(!eligible.get(format))return false
+ }
  }
  return true
  })
@@ -206,7 +234,9 @@ function render(){
  slice=Math.max(0,Math.min(slice,Math.ceil(total/limit)-1))
  feed.replaceChildren()
  if(!total){
- feed.append(el('h2','','No matches'),el('p','',Object.values(f).some(Boolean)||q||only.checked?'Try another search or clear your filters.':page==='Watchlist'?'Save titles from the details panel.':page==='Continue'||page==='History'?'Play something to start your history.':'Try another search or clear your filters.'),button('Clear search and filters',()=>{query.value='';reset()},'more'));return
+ feed.append(el('h2','','No matches'),el('p','',Object.values(f).some(Boolean)||q||only.checked?'Try another search or clear your filters.':page==='Watchlist'?'Save titles from the details panel.':page==='Continue'||page==='History'?'Play something to start your history.':'Try another search or clear your filters.'),button('Clear search and filters',()=>{query.value='';reset()},'more'))
+ if(q)feed.append(button('Browse streaming sites',()=>openDirectory(),'more'))
+ return
  }
  const box=el('div',layout==='list'?'results':'grid')
  if(layout==='list'){
@@ -236,29 +266,92 @@ window.addEventListener('qualitychange',()=>{
 })
 
 
+const languageNames=new Map()
+function indexed(m){
+ if(entries.has(m.id)||m.id==='tt7914040'||m.id==='tt22493090')return store(m)
+ entries.set(m.id,m)
+ return m
+}
+function convert([id,name,lang,releaseInfo,genres,duration,tmdb,votes,original,moviedb_id]){
+ if(!languageNames.has(lang))languageNames.set(lang,display.of(lang))
+ return indexed({id,name,original,type:'movie',langName:languageNames.get(lang),releaseInfo,
+  genres:genres.split(', ').filter(Boolean),runtime:duration?duration+' min':'',tmdb,votes,moviedb_id})
+}
 async function loadIndex(){
- const [films,series,world,tv]=await Promise.all(['films','series','library','shows'].map(async name=>(await fetch(name+'.json')).json()))
- const convert=([id,name,lang,releaseInfo,genres,duration,tmdb,votes,original])=>store({
- id,name,original,type:'movie',langName:display.of(lang),releaseInfo,genres:genres.split(', ').filter(Boolean),runtime:duration?duration+' min':'',tmdb,votes})
+ const [films,series,world,tv,shows]=await Promise.all(['films','series','library','shows','tvmaze'].map(async name=>(await fetch(name+'.json')).json()))
  const special=films.map(convert)
- const animated=series.map(m=>store({...m,type:'series',langName:'Japanese'})).sort((a,b)=>score(b)-score(a))
+ const extra=shows.map(([id,name,langName,releaseInfo,genres,minutes,mazeId,country])=>indexed({
+  id,name,langName,releaseInfo,genres,runtime:minutes?minutes+' min':'',mazeId,country,type:'series'
+ }))
+ const animated=unique([...series.map(m=>store({...m,type:'series',langName:'Japanese'})),
+  ...extra.filter(m=>m.langName==='Japanese'&&m.genres.some(g=>g==='Anime'||g==='Animation'))]).sort((a,b)=>score(b)-score(a))
  sections.Anime=unique([...sections.Anime,...mix(animated,special.filter(m=>m.langName==='Japanese'))])
- sections.Bollywood=unique(special.filter(m=>m.langName==='Hindi'))
+ sections.Bollywood=unique([...special,...extra].filter(m=>m.langName==='Hindi'))
  for(const m of pak){m.langName='Urdu';m.genres=[m.name==='Tamasha'?'Reality':'Drama']}
- library=unique([...world.map(convert),...tv.map(m=>store({...m,type:'series'})),...sections.Anime,...sections.Bollywood,...sections['Critics’ picks']])
+ library=unique([...world.map(convert),...tv.map(m=>store({...m,type:'series'})),...sections.Anime,...sections.Bollywood,...sections['Critics’ picks'],...extra])
  const all=[...entries.values()]
  for(const genre of [...new Set(all.flatMap(genreList))].sort())filters.genre.add(new Option(genre,genre))
  for(const lang of [...new Set(all.map(m=>m.langName).filter(Boolean))].sort())filters.language.add(new Option(lang,lang))
 }
+function mazeResult({show:s}){
+ const id=s?.externals?.imdb
+ if(!/^tt\d+$/.test(id))return
+ return store({id,name:s.name,mazeId:s.id,type:'series',langName:s.language,
+  country:(s.network||s.webChannel)?.country?.name,poster:s.image?.medium,
+  releaseInfo:s.premiered?.slice(0,4),genres:s.genres?.length?s.genres:[s.type],
+  runtime:s.averageRuntime?s.averageRuntime+' min':''})
+}
+function suggestion(m){
+ if(!/^tt\d+$/.test(m.id)||!m.l)return
+ const type=['tvSeries','tvMiniSeries'].includes(m.qid)?'series':['movie','tvMovie','video','short'].includes(m.qid)?'movie':null
+ if(!type)return
+ return store({id:m.id,type,name:m.l,stars:m.s,releaseInfo:m.y&&String(m.y)})
+}
+let archiveWorker
+function searchArchive(q){
+ return new Promise((resolve,reject)=>{
+  const worker=archiveWorker=new Worker('archive-worker.js')
+  const done=()=>{worker.terminate();if(archiveWorker===worker)archiveWorker=null}
+  worker.onerror=()=>{done();reject(Error('Archive unavailable'))}
+  worker.onmessage=({data})=>{done();if(data.error)reject(Error('Archive unavailable'));else resolve(data)}
+  worker.postMessage(q)
+ })
+}
 query.oninput=()=>{
  const q=query.value.trim(),id=++version
+ archiveWorker?.terminate();archiveWorker=null
  clearTimeout(searchTimer);closeInfo();queryResults=[];message.textContent='';refresh()
- if(!q||!['Discover','Movies','TV Shows'].includes(page))return
+ if(!q||!['Discover','Movies','TV Shows','Anime','Bollywood'].includes(page))return
  message.textContent='Searching…'
  searchTimer=setTimeout(async()=>{
- const results=await catalogue('top/search='+encodeURIComponent(q))
- if(version!==id)return
- queryResults=results;message.textContent='';render()
+ const term=encodeURIComponent(q)
+ if(page==='Anime'||page==='Bollywood'){
+  try{
+   const result=await request('maze/'+term)
+   if(version!==id)return
+   queryResults=result.filter(({show:s})=>page==='Bollywood'?s.language==='Hindi':
+     s.language==='Japanese'&&['Anime','Animation'].includes(s.type)).map(mazeResult).filter(Boolean)
+   render()
+  }catch{}finally{if(version===id)message.textContent=''}
+  return
+ }
+ const jobs=[catalogue('top/search='+term),
+   request('suggest/'+term).then(x=>x.d.map(suggestion))]
+ if(page!=='Movies')jobs.push(request('maze/'+term).then(x=>x.map(mazeResult)))
+ if(/^tt\d{5,12}$/i.test(q))for(const type of ['movie','series'])
+   jobs.push(request('meta/'+type+'/'+q.toLowerCase()+'.json').then(x=>[store(x.meta)]))
+ let notice=''
+ if(page!=='TV Shows'&&q.length>=2)jobs.push(searchArchive(q).then(({rows,truncated})=>{
+   if(truncated)notice='Many archive matches · Refine your search'
+   return rows.map(convert)
+ }).catch(()=>{notice='Extended movie search unavailable';return []}))
+ await Promise.allSettled(jobs.map(async job=>{
+   const items=await job
+   if(version!==id)return
+   queryResults=unique([...queryResults,...items])
+   render()
+ }))
+ if(version===id)message.textContent=notice
  },380)
 }
 

@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://v3-cinemeta.strem.io; img-src https: data:; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; script-src 'self' https://www.youtube.com; frame-src https://nxsha.space https://bingeapi.st https://vidrock.net https://stellar.rip https://vidlink.pro https://vidnest.fun https://vidora.ac https://nhdapi.com https://embedwave.cc https://vidsrc.sh https://autoembed.me https://www.youtube.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
-<title>FRAME</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="volume.css"><link rel="stylesheet" href="shield.css"><link rel="stylesheet" href="updates.css"></head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://v3-cinemeta.strem.io; img-src https: data:; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; script-src 'self' https://www.youtube.com; frame-src https://embed.vidrift.net https://cinesrc.st https://yapgrid.com https://web.screenscape.fun https://embed.vidsrc.pk https://multiembed.mov https://streamingnow.mov https://www.2embed.cc https://player.vidzee.wtf https://vidapi.site https://vidfast.vc https://nxsha.space https://bingeapi.st https://vidrock.net https://stellar.rip https://vidlink.pro https://vidnest.fun https://vidora.ac https://nhdapi.com https://embedwave.cc https://vidsrc.sh https://autoembed.me https://www.youtube.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+<title>FRAME</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="volume.css"><link rel="stylesheet" href="shield.css"><link rel="stylesheet" href="updates.css">
+<link rel="stylesheet" href="window.css"><link rel="stylesheet" href="directory.css"></head>
 <body>
+<div id="caption" role="group" aria-label="Window controls">
+  <button id="minimize" title="Minimize" aria-label="Minimize"></button>
+  <button id="maximize" title="Maximize" aria-label="Maximize"></button>
+  <button id="closeApp" title="Close FRAME" aria-label="Close FRAME"></button>
+</div>
+<script src="window.js"></script>
 <aside><button id="brand" aria-controls="navigation" title="Collapse navigation"><svg viewBox="0 0 32 32" width="30"><rect x="2" y="4" width="28" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path fill="currentColor" d="M12 10L23 16L12 22Z"/></svg><b>FRAME</b></button><nav aria-label="Library" id="navigation"></nav><button id="open" aria-label="Open media" title="Open media"><i></i><span>Open media</span></button></aside>
 <section id="shell">
 <header><label id="find"><i></i><input id="query" type="search" placeholder="Search titles or original names" aria-label="Search catalogue"><kbd>Ctrl K</kbd></label>
@@ -20,4 +27,4 @@
   <small>Applies to all sources inside FRAME. If a video won’t start, try turning off ad blocking and reopening the video. Pop-up windows stay blocked.</small>
   <footer><button class="primary" id="shieldDone">Done</button></footer>
 </dialog>
-<script src="quality.js"></script><script src="sources.js"></script><script src="app.js"></script><script src="browse.js"></script><script src="features.js"></script><script src="volume.js"></script><script src="shield.js"></script><script src="updates.js"></script><script src="start.js"></script></body></html>
+<script src="quality.js"></script><script src="sources.js"></script><script src="app.js"></script><script src="browse.js"></script><script src="features.js"></script><script src="volume.js"></script><script src="shield.js"></script><script src="updates.js"></script><script src="directory.js"></script><script src="start.js"></script></body></html>

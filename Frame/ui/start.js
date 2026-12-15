@@ -47,6 +47,24 @@ if(location.search==='?test'){
   stop()
  }
  await init()
+ const floor=entries.get('tt7914040')
+ check(floor?.host==='Rob Lowe'&&tmdb(floor)==231730,'The Floor · FOX · Rob Lowe')
+ await openDirectory(floor)
+ const siteInput=$('#sites input')
+ siteInput.value='m4uhd';siteInput.oninput()
+ check($('#sites .site-launch strong')?.textContent==='M4uHD','Site directory search')
+ const opened=new Promise(resolve=>{
+   const listener=({data})=>{
+     if(!Object.hasOwn(data,'siteTest'))return
+     chrome.webview.removeEventListener('message',listener)
+     resolve(data.siteTest)
+   }
+   chrome.webview.addEventListener('message',listener)
+   setTimeout(()=>resolve(false),8000)
+ })
+ $('#sites .site-launch').click()
+ check(await opened,'Separate site view without app bridge')
+ $('#sites').close()
  const railWidth=rail.offsetWidth
  $('#brand').click();await wait(90)
  const part=rail.getBoundingClientRect().width
@@ -80,8 +98,11 @@ if(location.search==='?test'){
  info.scrollTop=380
  check(Math.abs(bounds.top-cross.getBoundingClientRect().top)<1,'Sticky close')
  check(![rail,main,info].some(x=>x.scrollWidth>x.clientWidth+2),'Panels fit at '+innerWidth)
- check(availableSources(anime,activeEpisode).length===11,'11 episode options')
- check(availableSources({id:'tt0816692',moviedb_id:157336}).length===11,'11 film options')
+ const origins=$('meta[http-equiv="Content-Security-Policy"]').content.match(/frame-src ([^;]+)/)[1].split(' ')
+ for(const [title,ep] of [[anime,activeEpisode],[{id:'tt0816692',moviedb_id:157336}]]){
+  const available=availableSources(title,ep)
+  check(providerNames.length>=21&&providerNames.every(name=>available.some(x=>x.label===name&&origins.includes(new URL(x.embed).origin))),providerNames.length+(ep?' episode':' movie')+' provider routes')
+ }
  const testSource={id:'vidsrc',label:'Failed test source',origin:location.origin,embed:location.origin+'/test-unavailable.html',remaining:[{id:'autoembed',origin:location.origin,label:'Test backup',embed:'about:blank'}],auto:true}
  await playBase(anime,activeEpisode,testSource)
  await wait(850)

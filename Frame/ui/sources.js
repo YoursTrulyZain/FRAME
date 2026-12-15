@@ -5,8 +5,26 @@
 const sourceChoices = new Map()
 const directLinks = new Map()
 const lastWorking = new Map()
+const cineServers = new Set()
+let cinePreferred=''
 
-const providerNames=['VidSrc','AutoEmbed','Nxsha','BingeAPI','VidRock','Stellar','VidLink','VidNest','Vidora','NHD','EmbedWave']
+const imdbPlayers=['Screenscape','VidSrc PK','2Embed','VidAPI','SuperEmbed']
+const providerNames=['VidSrc','AutoEmbed','Nxsha','BingeAPI','VidRock','Stellar','VidLink','VidNest','Vidora','NHD','EmbedWave','VidRift','CineSrc','YapGrid','VidFast','VidZee',...imdbPlayers]
+function embedSource(label,host,route){
+ const origin='https://'+host
+ return {id:label.toLowerCase().replaceAll(' ',''),label,origin,embed:origin+'/'+route}
+}
+function imdbSources(m,v,slug){
+ const episode=v?'&s='+Number(v.season)+'&e='+Number(v.episode):''
+ const audio=m.langName==='Hindi'?'&lan=hindi':''
+ return [
+  embedSource('Screenscape','web.screenscape.fun','embed?imdb='+m.id+'&type='+(v?'tv':'movie')+episode+audio),
+  embedSource('VidSrc PK','embed.vidsrc.pk',v?slug:'movies/'+m.id),
+  embedSource('2Embed','www.2embed.cc',(v?'embedtv/':'embed/')+m.id+episode),
+  embedSource('VidAPI','vidapi.site','embed/'+slug),
+  embedSource('SuperEmbed','multiembed.mov','?video_id='+m.id+episode)
+ ]
+}
 const bingeServers={80:'Sirius',85:'Markab',81:'Aldebaran',87:'Yildun',86:'Vega',95:'Regulus',84:'Wezen',93:'Mira',82:'Fomalhaut',94:'Tarazed',88:'Nashira',91:'Ogma',92:'Botein'}
 const tmdbIds=JSON.parse(localStorage.tmdbIds||'{}')
 const tmdb=m=>/^\d+$/.test(m.moviedb_id)?m.moviedb_id:tmdbIds[m.id]
@@ -27,6 +45,7 @@ function moreSources(m,v,pos){
  const stellar=v?'tv/'+id+'-'+Number(v.season)+'-'+Number(v.episode):path
  const time=pos?'&startAt='+Math.floor(pos):''
  const server=bingeServers[localStorage.bingeFirst]?'&servers='+localStorage.bingeFirst:''
+ const cine=v?'tv/'+id+'?s='+Number(v.season)+'&e='+Number(v.episode)+'&':'movie/'+id+'?'
  return [nexus,...[
  ['BingeAPI','bingeapi.st','embed/'+path+'?autoplay=0&episodes=0&autonext=0&next=0&color=ff509d'+server],
  ['VidRock','vidrock.net',path],
@@ -35,8 +54,13 @@ function moreSources(m,v,pos){
  ['VidNest','vidnest.fun',path+'?autoplay=false'+time],
  ['Vidora','vidora.ac',path+'?autoplay=false'+time],
  ['NHD','nhdapi.com',path+'?autoPlay=false'],
- ['EmbedWave','embedwave.cc','embed/'+path]
- ].map(([label,host,route])=>({id:label.toLowerCase(),label,origin:'https://'+host,embed:'https://'+host+'/'+route}))]
+ ['EmbedWave','embedwave.cc','embed/'+path],
+ ['VidRift','embed.vidrift.net','embed/'+path+'?autoplay=0&brandColor=ff509d'],
+ ['CineSrc','cinesrc.st','embed/'+cine+'autoplay=false&autonext=false&color=%23ff509d'+(cinePreferred?'&prioritize=true&lastserver='+encodeURIComponent(cinePreferred):'')+(pos?'&t='+Math.floor(pos):'')],
+ ['YapGrid','yapgrid.com','embed/'+path+'?autoplay=0'],
+ ['VidFast','vidfast.vc',path],
+ ['VidZee','player.vidzee.wtf','embed/'+path]
+ ].map(args=>embedSource(...args))]
 }
 function availableSources(m,v) {
  const links = directLinks.get(key(m,v)) || []
@@ -51,6 +75,7 @@ function availableSources(m,v) {
   {id:'vidsrc',label:'VidSrc',origin:'https://vidsrc.sh',embed:'https://vidsrc.sh/embed/'+slug},
   {id:'autoembed',label:'AutoEmbed',origin:'https://autoembed.me',embed:'https://autoembed.me/'+alt+resume},
   ...moreSources(m,v,p&&!p.done?p.pos:0),
+  ...imdbSources(m,episode?v:null,slug),
   ...links
  ]
 }
@@ -174,6 +199,8 @@ function mountSources(parent,m,getEpisode) {
   const note=el('small','source-note')
   note.textContent=selected==='auto'?'Auto tries alternatives on reported failures. Use Next source if a player stalls.':'Manual selection · Choose Auto to restore fallback.'
   if(selected==='nexus')note.textContent='Choose a preferred server below or switch inside the player.'
+  if(selected==='vidrift')note.textContent='Live servers and streams appear during playback when the player reports them.'
+  if(selected==='cinesrc')note.textContent='Choose a server in the player. Reported server IDs become available in the playback toolbar.'
   root.replaceChildren(row,chips,note)
   if(selected==='bingeapi'||selected==='nexus')root.append(targetServers(m,v,change))
   if(!tmdb(m)&&!m.id.startsWith('ary-'))root.append(el('small','source-note',m.loaded?'No TMDB match for additional providers.':'Checking for additional providers…'))
@@ -214,6 +241,7 @@ function setupPlayerSources(w) {
  bar.append(select,qualityBadge(w.m,w.v,w.provider.id),button('Retry',()=>play(w.m,w.v),'retry'))
  if(w.provider.id==='nexus')bar.append(nexusSelect(w.m,()=>play(w.m,w.v)))
  if(w.provider.id==='bingeapi')bar.append(bingeSelect(()=>play(w.m,w.v)))
+ if(w.provider.id==='vidrift'||w.provider.id==='cinesrc')mountLiveServers(w,bar)
  if(availableSources(w.m,w.v).length>1){
   bar.append(button('Next source ›',()=>{
    if(w.provider.auto&&w.provider.remaining.length)return autoFallback(w,true)
@@ -242,6 +270,86 @@ function setupPlayerSources(w) {
   }).catch(()=>{})
  }
 }
+
+// These providers publish live server choices, not a fixed list. Only send
+// selections to the active document at the provider's expected origin.
+function mountLiveServers(w,bar){
+ const select=w.liveServers=el('select','binge-server')
+ select.ariaLabel=w.provider.label+' server'
+ select.hidden=true
+ bar.append(select)
+ if(w.provider.id==='cinesrc'){
+  select.add(new Option('Server · Auto',''))
+  for(const id of cineServers)select.add(new Option(id,id))
+  select.value=cinePreferred
+  select.hidden=!cineServers.size
+  select.onchange=()=>{cinePreferred=select.value;play(w.m,w.v)}
+  return
+ }
+ const send=data=>w.frame?.contentWindow?.postMessage(data,w.provider.origin)
+ select.onchange=()=>{
+  const [field,value]=JSON.parse(select.value)
+  send({type:'vidrift:set',[field]:value})
+ }
+ // setupPlayerSources runs immediately before playBase attaches the iframe.
+ queueMicrotask(()=>w.frame?.addEventListener('load',()=>{
+  if(w!==watch)return
+  send({type:'vidrift:get-state'})
+  if(w.resume)send({type:'vidrift:resume',currentTime:w.resume})
+ },{once:true}))
+}
+
+function fillRiftServers(w,data){
+ const choices=[]
+ for(const field of ['server','source']){
+  const items=data[field+'s']
+  if(!Array.isArray(items))continue
+  for(const item of items.slice(0,80)){
+   if(typeof item?.value!=='string'||typeof item.label!=='string'||item.value.length>96)continue
+   choices.push([field,item.value,item.label.slice(0,65),item.value===data[field]])
+  }
+ }
+ const signature=JSON.stringify(choices)
+ if(signature===w.choiceSignature)return
+ w.choiceSignature=signature
+ const select=w.liveServers
+ select.replaceChildren()
+ for(const [field,value,label,active] of choices)
+  select.add(new Option((field==='server'?'Server · ':'Stream · ')+label,JSON.stringify([field,value]),false,active))
+ select.hidden=!choices.length
+}
+
+window.addEventListener('message',event=>{
+ const w=watch,d=event.data
+ if(!w?.liveServers||!w.frame||event.source!==w.frame.contentWindow||event.origin!==w.provider.origin||typeof d?.type!=='string')return
+ const rift=w.provider.id==='vidrift'
+ if(rift&&String(d.tmdbId)!==String(tmdb(w.m)))return
+ if(w.v&&d.type===(rift?'vidrift:episode':'cinesrc:nextepisode')){
+  const episode=w.m.videos?.find(v=>+v.season===+d.season&&+v.episode===+d.episode)
+  if(episode&&code(w.v)!==code(episode)&&!future(episode))play(w.m,episode)
+  return
+ }
+ if(rift&&w.v&&(+d.season!==+w.v.season||+d.episode!==+w.v.episode))return
+ if(rift&&d.type==='vidrift:state')return fillRiftServers(w,d)
+ if(rift&&d.type==='vidrift:wont-play')return autoFallback(w,true)
+ if(!rift&&d.type==='cinesrc:sourceused'){
+  const id=String(d.sourceId??'')
+  if(!/^[\w. -]{1,64}$/.test(id))return
+  if(!cineServers.has(id)&&cineServers.size<50){
+   cineServers.add(id)
+   w.liveServers.add(new Option(id,id))
+  }
+  w.liveServers.hidden=false
+  w.liveServers.value=id
+  return
+ }
+ if(d.type===(rift?'vidrift:progress':'cinesrc:timeupdate')&&Number.isFinite(d.currentTime)&&Number.isFinite(d.duration)&&d.currentTime>0&&d.duration>0){
+  w.started=true
+  w.duration=d.duration
+  record(d.currentTime,d.duration)
+ }
+ if(d.type===(rift?'vidrift:ended':'cinesrc:ended')&&w.duration)record(w.duration,w.duration,true)
+})
 
 function autoFallback(w,failed=false) {
  if(watch!==w)return
