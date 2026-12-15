@@ -6,6 +6,17 @@ if(location.search==='?test'){
  try{
  $('#updatesButton').click()
  check($('#updateDialog').open,'Updates dialog')
+ const preview=$('#updateDialog').previewUpdate
+ const update={current:'1.1.2',latest:'1.1.3',state:'available',changes:['Read changes before downloading.','<img src=x>']}
+ preview(update)
+ const list=$('#updateDialog ul')
+ check(list.offsetHeight&&list.children.length===2&&!list.querySelector('img')&&list.textContent.includes('<img src=x>'),'Release notes displayed as text')
+ const item=list.firstChild
+ preview({...update,state:'downloading',busy:true,percent:40})
+ preview({...update,state:'ready'})
+ check(list.firstChild===item&&list.offsetHeight&&$('#updateDialog .primary').dataset.action==='install','Notes remain through restart prompt')
+ preview({...update,latest:'1.1.4',changes:[]})
+ check(list.hidden&&$('#updateDialog .releaseNotes small').offsetHeight,'Missing notes fallback')
  $('#updateDialog').close()
  const shield=$('#shieldToggle')
  const ready=async()=>{

@@ -15,6 +15,7 @@ try {
         using var anonymous=new HttpClient(new HttpClientHandler { UseCookies=false });
         var published=await Releases.Latest(anonymous,default);
         Console.WriteLine($"Public release v{published.Version}");
+        Console.WriteLine(string.Join(Environment.NewLine,published.Changes));
         await Releases.Prepare(anonymous,published,PathFor("public"),new Progress<int>(),default);
         Assert(File.Exists(PathFor("public/FRAME/Frame.exe")),"anonymous download and package verification");
         return;
@@ -27,11 +28,15 @@ try {
     var ver=System.Reflection.AssemblyName.GetAssemblyName(PathFor("version.dll")).Version!.ToString(3);
     var meta=System.Text.Json.JsonSerializer.Serialize(new {
         tag_name="v"+ver,draft=false,prerelease=false,
+        body="## What's new\r\n\r\n- Better playback\r\n- Fixed **volume**\r\n\r\n## Installation\r\nDownload the ZIP",
         assets=new[]{new {id=123,name="FRAME-Windows-x64.zip",size=zip.Length,state="uploaded",digest="sha256:"+hash}}
     });
     using var client=new HttpClient(new Fixture(meta,zip));
     var release=await Releases.Latest(client,default);
     Assert(release.Version>Releases.Current,"new version discovered");
+    Assert(release.Changes.SequenceEqual(new[]{"Better playback","Fixed volume"}),"release notes without installation text");
+    Assert(Releases.ReadChanges(null).Length==0 && Releases.ReadChanges("Download **FRAME-Windows-x64.zip** under Assets").Length==0,"missing and legacy notes");
+    Assert(Releases.ReadChanges("Faster startup").Single()=="Faster startup","plain-text release notes");
     var progress=new Progress<int>();
     await Releases.Prepare(client,release,PathFor("stage"),progress,default);
     Assert(File.Exists(PathFor("stage/FRAME/Frame.exe")),"verified portable package");

@@ -4,7 +4,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 
-record Release(Version Version,long AssetId,long Bytes,string Hash);
+record Release(Version Version,long AssetId,long Bytes,string Hash,string[] Changes);
 
 static class Releases {
     const string Api="https://api.github.com/repos/YoursTrulyZain/FRAME/releases/";
@@ -16,6 +16,24 @@ static class Releases {
         message.Headers.UserAgent.ParseAdd($"FRAME/{Current}");
         message.Headers.Accept.ParseAdd(binary?"application/octet-stream":"application/vnd.github+json");
         return message;
+    }
+
+    internal static string[] ReadChanges(string? body) {
+        if(string.IsNullOrWhiteSpace(body))return [];
+        var lines=body.Replace("\r","").Split('\n',StringSplitOptions.TrimEntries);
+        var heading=Array.FindIndex(lines,line=>line.TrimStart('#',' ').Replace('’','\'')
+            .Equals("What's new",StringComparison.OrdinalIgnoreCase));
+        var changes=new List<string>();
+        foreach(var line in lines.Skip(heading+1)){
+            if(line.Length==0)continue;
+            if(line.StartsWith("## ") && heading>=0 || line.StartsWith("## Installation") ||
+               line.StartsWith("Download **FRAME-Windows-x64.zip**") ||
+               line.StartsWith("Built from ") || line=="SHA-256")break;
+            var text=line.StartsWith("- ")||line.StartsWith("* ")?line[2..]:line.TrimStart('#',' ');
+            text=text.Replace("**","").Replace("`","").Trim();
+            if(text.Length>0)changes.Add(text);
+        }
+        return changes.ToArray();
     }
 
     public static async Task<Release> Latest(HttpClient client,CancellationToken ct) {
@@ -34,7 +52,9 @@ static class Releases {
             var bytes=asset.GetProperty("size").GetInt64();
             if(bytes is <=0 or >536870912 || digest?.Length!=71 || !digest.StartsWith("sha256:") ||
                !digest[7..].All(Uri.IsHexDigit))throw new InvalidDataException();
-            return new(version,asset.GetProperty("id").GetInt64(),bytes,digest[7..]);
+            var notes=root.TryGetProperty("body",out var body)&&body.ValueKind==JsonValueKind.String
+                ?ReadChanges(body.GetString()):[];
+            return new(version,asset.GetProperty("id").GetInt64(),bytes,digest[7..],notes);
         }
         throw new InvalidDataException();
     }

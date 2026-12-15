@@ -9,7 +9,14 @@ $tag = "v$Version"
 $zip = Get-Item -LiteralPath "$env:RUNNER_TEMP/portable/FRAME-Windows-x64.zip"
 $digest = 'sha256:' + (Get-FileHash -LiteralPath $zip.FullName).Hash.ToLowerInvariant()
 $commit = $env:GITHUB_SHA
+$changes = & "$PSScriptRoot/Get-ReleaseNotes.ps1"
 $notes = @"
+## What's new
+
+$changes
+
+## Installation
+
 Download **FRAME-Windows-x64.zip** under Assets, extract the entire archive into a writable folder and run Frame.exe. The .NET desktop runtime is included. Microsoft Edge WebView2 is required.
 
 Existing installations can use **Updates → Download update → Restart & install**.

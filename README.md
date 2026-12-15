@@ -12,6 +12,8 @@ FRAME checks [public releases](https://github.com/YoursTrulyZain/FRAME/releases/
 
 ## Publishing updates
 
+The Updates panel shows **What’s new** for the latest release before download, during installation preparation and after updating. The release workflow lists commit subjects since the previous stable tag. To replace a technical subject with user-facing changes, add one or more `Release-note:` trailers at the end of the commit message, separated from the subject by a blank line. For example, `Release-note: Resume playback at the last watched episode.` Each trailer becomes a bullet. Keep notes short and use plain text.
+
 Every push to `main` triggers [Release FRAME](https://github.com/YoursTrulyZain/FRAME/actions/workflows/release.yml). Use a feature branch for work that isn't ready to release. The Windows runner builds the self-contained x64 ZIP, checks its assembly version and required files, and runs the updater tests. It publishes a stable release only after GitHub confirms the uploaded ZIP's size and SHA-256 digest.
 
 The workflow increments the highest stable tag's patch number. To start a new minor or major version, set a higher three-part version in `Frame/Frame.csproj` before pushing. The workflow injects the release version during publishing without committing back to the repository. Failed runs can be retried from Actions. A commit already included in the latest tag is skipped.

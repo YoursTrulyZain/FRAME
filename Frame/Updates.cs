@@ -19,7 +19,7 @@ sealed class Updates(Window owner,CoreWebView2 core,string data,string document)
     void Publish() {
         if(lifetime.IsCancellationRequested)return;
         var update=new {state,message,percent,current=Releases.Current.ToString(),
-            latest=latest?.Version.ToString(),busy};
+            latest=latest?.Version.ToString(),changes=latest?.Changes,busy};
         core.PostWebMessageAsJson(System.Text.Json.JsonSerializer.Serialize(new {update}));
     }
 
