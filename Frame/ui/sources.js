@@ -34,6 +34,7 @@ function rememberId(m){
  try{localStorage.tmdbIds=JSON.stringify(tmdbIds)}catch{}
 }
 function moreSources(m,v,pos){
+ const accent=appearance.accent.slice(1)
  const id=tmdb(m)
  const imdbPath=v?'tv/'+m.id+'/'+v.season+'/'+v.episode:'movie/'+m.id
  const nxPath=id?(v?'tv/'+id+'/'+v.season+'/'+v.episode:'movie/'+id):imdbPath
@@ -47,16 +48,16 @@ function moreSources(m,v,pos){
  const server=bingeServers[localStorage.bingeFirst]?'&servers='+localStorage.bingeFirst:''
  const cine=v?'tv/'+id+'?s='+Number(v.season)+'&e='+Number(v.episode)+'&':'movie/'+id+'?'
  return [nexus,...[
- ['BingeAPI','bingeapi.st','embed/'+path+'?autoplay=0&episodes=0&autonext=0&next=0&color=ff509d'+server],
+ ['BingeAPI','bingeapi.st','embed/'+path+'?autoplay=0&episodes=0&autonext=0&next=0&color='+accent+server],
  ['VidRock','vidrock.net',path],
  ['Stellar','stellar.rip','en/watch/embed/'+stellar+'?autoPlay=false'+time],
- ['VidLink','vidlink.pro',path+'?autoplay=false&primaryColor=ff509d'+time],
+ ['VidLink','vidlink.pro',path+'?autoplay=false&primaryColor='+accent+time],
  ['VidNest','vidnest.fun',path+'?autoplay=false'+time],
  ['Vidora','vidora.ac',path+'?autoplay=false'+time],
  ['NHD','nhdapi.com',path+'?autoPlay=false'],
  ['EmbedWave','embedwave.cc','embed/'+path],
- ['VidRift','embed.vidrift.net','embed/'+path+'?autoplay=0&brandColor=ff509d'],
- ['CineSrc','cinesrc.st','embed/'+cine+'autoplay=false&autonext=false&color=%23ff509d'+(cinePreferred?'&prioritize=true&lastserver='+encodeURIComponent(cinePreferred):'')+(pos?'&t='+Math.floor(pos):'')],
+ ['VidRift','embed.vidrift.net','embed/'+path+'?autoplay=0&brandColor='+accent],
+ ['CineSrc','cinesrc.st','embed/'+cine+'autoplay=false&autonext=false&color=%23'+accent+(cinePreferred?'&prioritize=true&lastserver='+encodeURIComponent(cinePreferred):'')+(pos?'&t='+Math.floor(pos):'')],
  ['YapGrid','yapgrid.com','embed/'+path+'?autoplay=0'],
  ['VidFast','vidfast.vc',path],
  ['VidZee','player.vidzee.wtf','embed/'+path]
@@ -453,4 +454,3 @@ function targetServers(m,v,rerender){
  if(nx)refreshServers(m).then(draw)
  return box
 }
-

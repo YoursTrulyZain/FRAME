@@ -47,5 +47,5 @@ body { --bar:60px; --buttons:138px; padding-top:var(--bar) }
 @media(max-width:820px){
   #filter {font-size:0;gap:0}
   #find {left:72px;width:calc(100vw - 294px);transform:none}
-  #brand b {display:none}
+  #brand .wordmark {display:none}
 }

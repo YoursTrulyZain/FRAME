@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://v3-cinemeta.strem.io; img-src https: data:; media-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; script-src 'self' https://www.youtube.com; frame-src https://embed.vidrift.net https://cinesrc.st https://yapgrid.com https://web.screenscape.fun https://embed.vidsrc.pk https://multiembed.mov https://streamingnow.mov https://www.2embed.cc https://player.vidzee.wtf https://vidapi.site https://vidfast.vc https://nxsha.space https://bingeapi.st https://vidrock.net https://stellar.rip https://vidlink.pro https://vidnest.fun https://vidora.ac https://nhdapi.com https://embedwave.cc https://vidsrc.sh https://autoembed.me https://www.youtube.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
 <title>FRAME</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="panels.css"><link rel="stylesheet" href="motion.css"><link rel="stylesheet" href="volume.css"><link rel="stylesheet" href="shield.css"><link rel="stylesheet" href="updates.css">
-<link rel="stylesheet" href="window.css"><link rel="stylesheet" href="directory.css"></head>
+<link rel="stylesheet" href="window.css"><link rel="stylesheet" href="directory.css"><link rel="stylesheet" href="appearance.css"><script src="appearance.js"></script></head>
 <body>
 <div id="caption" role="group" aria-label="Window controls">
   <button id="minimize" title="Minimize" aria-label="Minimize"></button>
@@ -10,7 +10,7 @@
   <button id="closeApp" title="Close FRAME" aria-label="Close FRAME"></button>
 </div>
 <script src="window.js"></script>
-<aside><button id="brand" aria-controls="navigation" title="Collapse navigation"><svg viewBox="0 0 32 32" width="30"><rect x="2" y="4" width="28" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path fill="currentColor" d="M12 10L23 16L12 22Z"/></svg><b>FRAME</b></button><nav aria-label="Library" id="navigation"></nav><button id="open" aria-label="Open media" title="Open media"><i></i><span>Open media</span></button></aside>
+<aside><button id="brand" aria-controls="navigation" title="Collapse navigation"><svg class="monogram" viewBox="0 0 100 100" width="32" height="32" aria-hidden="true"><path fill="currentColor" d="M7 38 L37 8 H94 L73 29 H45 L28 46 V74 L7 95 Z M37 50 L50 37 H92 L71 58 H58 V71 L37 92 Z"/></svg><svg class="wordmark" viewBox="0 0 263 48" width="102" aria-hidden="true"><path fill="#faf9fc" fill-rule="evenodd" d="M0 0 H39 V10 H11 V21 H35 V31 H11 V48 H0 Z M48 48 V0 H72 Q91 0 91 16 Q91 27 81 31 L94 48 H80 L69 33 H59 V48 Z M59 10 V23 H72 Q79 23 79 16.5 Q79 10 72 10 Z M98 48 L119 0 H132 L153 48 H140 L136 38 H115 L111 48 Z M119 28 H132 L125.5 12 Z M160 48 V0 H173 L187 23 201 0 H214 V48 H203 V17 L188 41 H186 L171 17 V48 Z M224 0 H263 V10 H235 V19 H260 V29 H235 V38 H263 V48 H224 Z"/></svg></button><nav aria-label="Library" id="navigation"></nav><button id="open" aria-label="Open media" title="Open media"><i></i><span>Open media</span></button></aside>
 <section id="shell">
 <header><label id="find"><i></i><input id="query" type="search" placeholder="Search titles or original names" aria-label="Search catalogue"><kbd>Ctrl K</kbd></label>
 <label id="filter">Playable only<input type="checkbox" id="only"></label></header>

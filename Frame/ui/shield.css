@@ -1,7 +1,7 @@
 aside .railActions { margin-top:auto; flex:none }
 #player header #playerShield { padding-inline:8px; display:grid; place-items:center }
 :is(#shieldButton,#playerShield) svg { color:inherit }
-:is(#shieldButton,#playerShield).shieldEnabled svg { color:var(--pink) }
+:is(#shieldButton,#playerShield).shieldEnabled svg { color:var(--accent) }
 :is(#shieldButton,#playerShield):not(.shieldEnabled) .shieldCheck { display:none }
 #shieldDialog label {
  display:flex; align-items:center; justify-content:space-between; gap:16px;
@@ -16,7 +16,7 @@ aside .railActions { margin-top:auto; flex:none }
  content:""; display:block; width:17px; height:17px; margin:3px;
  background:white; border-radius:50%
 }
-#shieldToggle:checked { background:var(--pink) }
+#shieldToggle:checked { background:var(--accent) }
 #shieldToggle:checked::before { transform:translateX(19px) }
 #shieldToggle:disabled { opacity:.45; cursor:default }
 #shieldDialog footer { justify-content:flex-end; margin-top:20px }

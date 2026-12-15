@@ -1,16 +1,16 @@
-#updatesButton.available {color:var(--pink)}
-#updatesButton.available::after {content:"";width:7px;height:7px;position:absolute;top:6px;left:30px;background:var(--pink);border-radius:50%}
+#updatesButton.available {color:var(--accent)}
+#updatesButton.available::after {content:"";width:7px;height:7px;position:absolute;top:6px;left:30px;background:var(--accent);border-radius:50%}
 #updateDialog .version {color:var(--accent-text);font-size:13px}
 #updateDialog p {font-size:16px;line-height:1.4}
-#updateDialog progress {width:100%;accent-color:var(--pink);margin-bottom:12px}
+#updateDialog progress {width:100%;accent-color:var(--accent);margin-bottom:12px}
 #updateDialog small {display:block;color:var(--muted)}
 #updateDialog .releaseNotes {margin:0 0 16px;padding:15px 16px;background:#1e1d22;border:1px solid var(--edge);border-radius:12px}
 #updateDialog h3 {margin:0 0 9px;color:var(--accent-text);font-size:14px}
 #updateDialog ul {max-height:min(32vh,260px);overflow:auto;overscroll-behavior:contain;
  margin:0;padding:0 10px 0 18px;scrollbar-width:thin;scrollbar-color:#524452 transparent;
  font-size:14px;line-height:1.5;color:#e6e2eb;overflow-wrap:anywhere}
-#updateDialog ul:focus-visible {outline:2px solid var(--pink);outline-offset:4px}
+#updateDialog ul:focus-visible {outline:2px solid var(--accent);outline-offset:4px}
 #updateDialog li+li {margin-top:8px}
-#updateDialog li::marker {color:var(--pink)}
+#updateDialog li::marker {color:var(--accent)}
 #updateDialog footer {justify-content:flex-end;margin-top:14px}
 #updateDialog footer .primary {flex:0 0 auto}

@@ -3,16 +3,13 @@
   --surface: #101013;
   --control: #1c1b20;
   --edge: #353239;
-  --tint: color-mix(in srgb, var(--pink) 14%, var(--surface));
-  --accent-text: color-mix(in srgb, var(--pink) 68%, white);
-  --accent-edge: color-mix(in srgb, var(--pink) 46%, var(--edge));
   --control-height: 36px;
   scrollbar-color: #49454f transparent;
   scrollbar-width: thin;
-  accent-color: var(--pink);
+  accent-color: var(--accent);
 }
 :is(#details, #player, dialog) :is(button, input, select, textarea, summary):focus-visible {
-  outline: 2px solid var(--pink);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 #details select, #playerSources select, .source-link input, dialog textarea {
@@ -49,16 +46,16 @@
   border-color: #524e59;
 }
 #details .row .primary, dialog footer .primary, #player header #back {
-  background: var(--pink);
+  background: var(--accent);
   border-color: transparent;
-  color: #180912;
+  color: var(--ink);
   font-weight: 650;
 }
 #details .row .primary:hover, dialog footer .primary:hover, #player header #back:hover {
-  background: color-mix(in srgb, var(--pink) 76%, white);
+  background: color-mix(in srgb, var(--accent) 76%, white);
 }
 #details .row .primary:active, dialog footer .primary:active, #player header #back:active {
-  background: color-mix(in srgb, var(--pink) 85%, black);
+  background: color-mix(in srgb, var(--accent) 85%, black);
 }
 
 /* The X is geometry, independent of a font's baseline or side bearings. */
@@ -108,7 +105,7 @@
 #details .close:hover {
   background: var(--tint);
   color: var(--accent-text);
-  border-color: var(--pink);
+  border-color: var(--accent);
 }
 #details .info > small { line-height: 1.5; }
 #details .info > p {
@@ -133,7 +130,7 @@
 #details .ep.active {
   background: var(--tint);
   border-color: var(--accent-edge);
-  box-shadow: inset 3px 0 var(--pink);
+  box-shadow: inset 3px 0 var(--accent);
 }
 #details .ep.active small { color: var(--accent-text); }
 #details .ep strong { margin-top: 2px; }
@@ -192,7 +189,7 @@
   border-color: var(--accent-edge);
   background: var(--tint);
 }
-#player header .next-source:hover { border-color: var(--pink); }
+#player header .next-source:hover { border-color: var(--accent); }
 #playerSources { min-width: 0; margin-left: auto; }
 #playerSources select { margin: 0; }
 #playerSources .quality-badge { white-space: nowrap; }

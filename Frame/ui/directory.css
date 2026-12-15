@@ -18,13 +18,13 @@
 #sites .site-tags {margin-top:5px; color:#d8cfd8}
 #sites .site-star {position:absolute; right:6px; top:6px; width:34px; height:34px; color:var(--muted); font-size:21px}
 #sites button:hover {background:#ffffff0d}
-#sites .site-entry:hover {border-color:#85526a}
+#sites .site-entry:hover {border-color:var(--accent-edge)}
 #sites button[aria-pressed=true],#sites .mirror-links button,.info .row .more-sites {color:var(--accent-text)}
 #sites .mirror-links {display:flex; flex-wrap:wrap; gap:4px; margin:0 12px 10px}
 #sites .mirror-links button {background:var(--tint); padding:5px 7px; font-size:12px; overflow-wrap:anywhere}
 #sites .site-next {grid-column:1/-1; padding:12px; background:#232228}
 #sites > small {margin-top:14px}
-#sites :focus-visible {outline:2px solid var(--pink);outline-offset:1px}
+#sites :focus-visible {outline:2px solid var(--accent);outline-offset:1px}
 @media(prefers-reduced-motion:no-preference){
  #sites .site-entry {transition:border-color 140ms ease}
 }

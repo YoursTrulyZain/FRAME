@@ -5,16 +5,16 @@
 }
 #volumePanel > div {display:flex;align-items:center;justify-content:space-between;gap:8px}
 #volumePanel label {font-weight:650}
-#volumePanel output {color:var(--pink);font-weight:700;font-variant-numeric:tabular-nums}
-#volumePanel #gain {width:100%;margin:16px 0 4px;accent-color:var(--pink);cursor:pointer}
+#volumePanel output {color:var(--accent);font-weight:700;font-variant-numeric:tabular-nums}
+#volumePanel #gain {width:100%;margin:16px 0 4px;accent-color:var(--accent);cursor:pointer}
 #volumePanel .scale,#volumePanel small {font-size:12px;color:#bcb7c2;line-height:1.55}
 #volumePanel .modes {margin-top:18px}
 #volumePanel button {border:1px solid var(--line);padding:8px 11px;font-size:13px}
 #volumePanel .modes button {flex:auto}
 #volumePanel button[aria-pressed=true],#player header #volumeButton.active {
- color:var(--accent-text);background:var(--tint);border-color:var(--pink)
+ color:var(--accent-text);background:var(--tint);border-color:var(--accent)
 }
-#volumePanel button:hover {border-color:var(--pink)}
+#volumePanel button:hover {border-color:var(--accent)}
 #volumePanel p {font-size:13px;line-height:1.45;color:#dad5df;min-height:38px}
 @media(prefers-reduced-motion:no-preference){
  #volumePanel:popover-open {animation:appear 140ms ease-out}

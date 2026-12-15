@@ -11,7 +11,7 @@ partial class FrameWindow {
     // These sites have their own UI. Never give a site the app's host bridge or
     // local file mapping. Only a bundled directory entry can launch this window.
     record Site(string name,string[] urls);
-    record SiteRequest(int index,int mirror,string title);
+    record SiteRequest(int index,int mirror,string title,string? accent=null);
     void ConnectSites(CoreWebView2 core,CoreWebView2Environment env) {
         Site[]? sites=null;
         core.WebMessageReceived+=(_,a)=>{
@@ -36,7 +36,8 @@ partial class FrameWindow {
         var uri=test?new Uri("https://control.example/cover.svg"):new Uri(site.urls[request.mirror]);
         if(uri.Scheme!="https"||!uri.IsDefaultPort||uri.UserInfo.Length!=0)return;
         var black=new SolidColorBrush(Color.FromRgb(10,10,12));
-        var pink=new SolidColorBrush(Color.FromRgb(255,120,179));
+        var accent=new SolidColorBrush(request.accent is string color && System.Text.RegularExpressions.Regex.IsMatch(color, @"\A#[a-fA-F0-9]{6}\z")
+            ? (Color)ColorConverter.ConvertFromString(color) : Color.FromRgb(195,255,83));
         var pane=new DockPanel{LastChildFill=true};
         var bar=new DockPanel{Height=50,Background=black};
         var browser=new WebView2{DefaultBackgroundColor=System.Drawing.Color.FromArgb(255,10,10,12)};
@@ -71,7 +72,7 @@ partial class FrameWindow {
         }
         var caption=new TextBlock{Text=site.name+"  ·  "+uri.Host,TextTrimming=TextTrimming.CharacterEllipsis,
             Foreground=Brushes.White,FontSize=14,Margin=new Thickness(14,0,14,0),VerticalAlignment=VerticalAlignment.Center};
-        Control("‹  Sites","Return to sites",window.Close).Foreground=pink;
+        Control("‹  Sites","Return to sites",window.Close).Foreground=accent;
         Control("←","Back",()=>{if(browser.CoreWebView2?.CanGoBack==true)browser.GoBack();});
         Control("→","Forward",()=>{if(browser.CoreWebView2?.CanGoForward==true)browser.GoForward();});
         Control("↻","Reload",()=>browser.CoreWebView2?.Reload());
@@ -85,7 +86,7 @@ partial class FrameWindow {
                 try {Clipboard.SetText(request.title);caption.Text="Copied  ·  "+request.title;}
                 catch(System.Runtime.InteropServices.COMException){caption.Text="Clipboard busy. Try again.";}
             },Dock.Right);
-            copy.Foreground=pink;
+            copy.Foreground=accent;
             var fill=Control("Fill search","Fill the visible search box with "+request.title,()=>{},Dock.Right);
             fill.Click+=async (_,_)=>{
                 if(browser.CoreWebView2==null)return;

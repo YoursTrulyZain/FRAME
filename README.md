@@ -1,5 +1,7 @@
 # FRAME desktop build
 
+Open **Appearance** in the sidebar to preview eight accent presets or choose a custom color. Save applies the choice to this PC. Reset previews the default lime. Dark shades are lightened for readability. The Windows icon stays pink.
+
 Run dist/Frame.exe with its neighbouring files in place. To rebuild on Windows with .NET 10 SDK, run `dotnet publish Frame -c Release -o dist`. The app uses Windows Desktop Runtime 10 and Microsoft Edge WebView2. No sign-in is needed. App history, preferences and web data live under %LOCALAPPDATA%/FrameDesktop/Profile.
 
 Select Pakistani or search Tamasha House. These six shows use 398 distinct official uploads indexed from [ARY Digital](https://www.youtube.com/@ARYDigitalasia/playlists), including [Tamasha 4](https://www.youtube.com/playlist?list=PLb2aaNHUy_gGzVNwpEjEeTyVOrhQ7POlw) and [Tamasha 5](https://www.youtube.com/playlist?list=PLb2aaNHUy_gFnvw1smmSWWqyrGQtG0E3P). This is a snapshot. Playback uses the [YouTube iframe API](https://developers.google.com/youtube/iframe_api_reference). External browser playback does not sync back. YouTube may display ads or restrict playback.

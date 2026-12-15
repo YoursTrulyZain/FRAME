@@ -1,0 +1,45 @@
+:root {
+ --ink:#0b0b0e;
+ --accent-text:color-mix(in srgb,var(--accent) 78%,white);
+ --tint:color-mix(in srgb,var(--accent) 14%,#101013);
+ --accent-edge:color-mix(in srgb,var(--accent) 42%,#353239);
+ --subtle:color-mix(in srgb,var(--accent) 8%,#0d0d10);
+ --glow:color-mix(in srgb,var(--accent) 12%,transparent);
+}
+#brand {gap:7px;overflow:hidden}
+#brand svg {flex:none}
+#brand .wordmark {transition:opacity 150ms ease}
+.collapsed #brand .wordmark {opacity:0}
+#find {background:color-mix(in srgb,var(--accent) 5%,#17161a)}
+#find i,#appearance i,.monogram,#accentName {color:var(--accent)}
+#only:checked::before,#shieldToggle:checked::before {background:var(--ink)}
+#appearanceDialog h2 {margin:0 0 18px}
+.brandPreview {
+ display:flex;align-items:center;justify-content:center;gap:10px;height:110px;
+ border:1px solid #ffffff0d;border-radius:12px;background:linear-gradient(125deg,var(--subtle),#09090b 75%)
+}
+.brandPreview .monogram {width:50px;height:50px}
+.brandPreview .wordmark {width:159px}
+.accentLabel,.customColor {display:flex;align-items:center;gap:10px;margin:20px 0 12px;font-weight:600}
+.customColor label {margin-right:auto}
+#accentName {margin:0 0 0 auto;font-size:13px}
+.palette {display:grid;grid-template-columns:repeat(8,1fr);justify-items:center;gap:6px;padding:5px 0}
+.palette button {
+ display:grid;place-items:center;line-height:1;
+ padding:0;width:32px;height:32px;border-radius:50%;background:var(--swatch);border:0;
+ color:var(--ink);font-size:18px;font-weight:700
+}
+.palette button:hover {box-shadow:0 0 0 3px #ffffff38}
+.palette button[aria-pressed=true] {box-shadow:0 0 0 3px #141417,0 0 0 5px var(--swatch)}
+.palette button[aria-pressed=true]::after {
+ content:"";width:12px;height:6px;border:solid currentColor;border-width:0 0 2px 2px;
+ transform:translateY(-1px) rotate(-45deg)
+}
+#accentHex,#accentPicker {height:36px;border:1px solid #414047;border-radius:7px;background:#101013;color:white}
+#accentPicker {width:42px;padding:2px 4px;cursor:pointer}
+#accentPicker::-webkit-color-swatch {border:none;border-radius:3px}
+#accentHex {width:98px;text-align:center;font:15px Consolas,monospace}
+#accentHex[aria-invalid=true] {border-color:#ff7968}
+#appearanceDialog small {display:block;color:#bebbc5}
+#appearanceDialog footer {display:flex;margin-top:22px}
+#accentReset {margin-right:auto}
