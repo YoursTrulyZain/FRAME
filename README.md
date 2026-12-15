@@ -4,6 +4,16 @@ Run dist/Frame.exe with its neighbouring files in place. To rebuild on Windows w
 
 Select Pakistani or search Tamasha House. These six shows use 398 distinct official uploads indexed from [ARY Digital](https://www.youtube.com/@ARYDigitalasia/playlists), including [Tamasha 4](https://www.youtube.com/playlist?list=PLb2aaNHUy_gGzVNwpEjEeTyVOrhQ7POlw) and [Tamasha 5](https://www.youtube.com/playlist?list=PLb2aaNHUy_gFnvw1smmSWWqyrGQtG0E3P). This is a snapshot. Playback uses the [YouTube iframe API](https://developers.google.com/youtube/iframe_api_reference). External browser playback does not sync back. YouTube may display ads or restrict playback.
 
+## Private updates
+
+Install v1.1.0 once by extracting the portable ZIP into a writable folder. Playback requires no GitHub credentials. To enable update checks on each PC, open **Updates → Connect GitHub**. Create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new?name=FRAME%20updates&contents=read) for the repository owner, select **Only select repositories → YoursTrulyZain/FRAME**, and grant **Contents → Read-only**. Choose an expiration date and paste the token into the native Windows prompt. Avoid granting write access.
+
+FRAME uses Windows DPAPI for the current user to encrypt the token in `%LOCALAPPDATA%/FrameDesktop/updates.dpapi`. The token stays out of WebView2. Disconnect removes the local copy and stops automatic checks. Revoke the token in GitHub settings to invalidate it. Change token in FRAME when it expires.
+
+FRAME checks the [latest private release](https://github.com/YoursTrulyZain/FRAME/releases/latest) at startup and every six hours while running. **Download update** verifies the GitHub asset size, SHA-256 digest and assembly version. Close other copies before choosing **Restart & install**. The installer replaces packaged files and attempts to restore the originals on a copy or immediate restart failure. Profile data stays in LocalAppData. The checksum relies on the trustworthiness of the release publisher and GitHub account.
+
+For maintainers, bump the project version, publish for win-x64 with `--self-contained true`, and zip the enclosing FRAME directory. Publish a stable `vMAJOR.MINOR.PATCH` release with the asset name `FRAME-Windows-x64.zip` and matching assembly version. Run `dotnet run --project UpdateTests -- path/to/FRAME-Windows-x64.zip` to exercise the release client with simulated GitHub responses and test rollback.
+
 ## Desktop controls
 
 **Ad blocking** in the sidebar or the player shield controls [uBlock Origin Lite for Edge](https://github.com/uBlockOrigin/uBOL-home/releases/tag/2026.1214.1444). Filtering starts enabled. The switch applies across FRAME and is saved by the WebView2 profile. Reopen the video after switching. Pop-ups and automatic downloads stay blocked. Browser windows opened outside FRAME use their own settings.

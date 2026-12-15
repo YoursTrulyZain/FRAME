@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-<PropertyGroup><ApplicationIcon>Frame.ico</ApplicationIcon></PropertyGroup>
+<PropertyGroup><ApplicationIcon>Frame.ico</ApplicationIcon><Version>1.1.0</Version></PropertyGroup>
 <ItemGroup><Resource Include="Frame.ico" /></ItemGroup>
 <ItemGroup><Content Include="uBOL.zip" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>
 <ItemGroup><Content Include="VolumeControl/**/*" CopyToOutputDirectory="PreserveNewest"/></ItemGroup>

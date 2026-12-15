@@ -10,7 +10,13 @@ class FrameWindow : Window {
     readonly bool test = Environment.GetCommandLineArgs().Contains("--test");
     readonly string data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"FrameDesktop");
 
-    [STAThread] static void Main() => new Application().Run(new FrameWindow());
+    [STAThread] static void Main(string[] args) {
+        if(args is ["--apply-update",var pid,var handshake]) {
+            Installer.Run(pid,handshake);
+            return;
+        }
+        new Application().Run(new FrameWindow());
+    }
     FrameWindow() {
         Title="FRAME";
         Icon = System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/Frame.ico"));
@@ -130,6 +136,7 @@ class FrameWindow : Window {
                     Close();
                 };
             }
+            if(!test) new Updates(this,core,data,origin+"index.html").Attach();
             core.Navigate(origin+"index.html"+(test?"?test":""));
         } catch(Exception ex) {
             if(test) File.WriteAllText("result.txt",ex.ToString());

@@ -4,6 +4,9 @@ if(location.search==='?test'){
  const check=(ok,label)=>{if(!ok)throw Error(label);log.push(label)}
  ;(async()=>{
  try{
+ $('#updatesButton').click()
+ check($('#updateDialog').open,'Updates dialog')
+ $('#updateDialog').close()
  const shield=$('#shieldToggle')
  const ready=async()=>{
   for(let n=0;n<60&&shield.disabled;n++)await wait(50)
