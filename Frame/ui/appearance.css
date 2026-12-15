@@ -12,7 +12,7 @@
 .collapsed #brand .wordmark {opacity:0}
 #find {background:color-mix(in srgb,var(--accent) 5%,#17161a)}
 #find i,#appearance i,.monogram,#accentName {color:var(--accent)}
-#only:checked::before,#shieldToggle:checked::before {background:var(--ink)}
+#only:checked::before,#shieldToggle:checked::before,#amoledToggle:checked::before {background:var(--ink)}
 #appearanceDialog h2 {margin:0 0 18px}
 .brandPreview {
  display:flex;align-items:center;justify-content:center;gap:10px;height:110px;
@@ -43,3 +43,44 @@
 #appearanceDialog small {display:block;color:#bebbc5}
 #appearanceDialog footer {display:flex;margin-top:22px}
 #accentReset {margin-right:auto}
+.blackMode {
+ display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;
+ padding:16px 0;border-bottom:1px solid var(--line);font-weight:600
+}
+.blackMode small {margin-top:2px;font-weight:400}
+@media(max-height:650px) {
+ #appearanceDialog {padding-block:16px}
+ .brandPreview {height:68px}
+ .blackMode {padding:10px 0}
+ #appearanceDialog :is(.accentLabel,.customColor,footer) {margin-top:12px}
+}
+
+/* Separate layers with outlines and keep media colors intact. */
+:root.amoled {
+ --bg:#000;--line:#343438;--muted:#babac2;--ink:#000;
+ --subtle:color-mix(in srgb,var(--accent) 9%,black);
+ --tint:color-mix(in srgb,var(--accent) 16%,black);
+ background:#000
+}
+.amoled :is(#details,#player,dialog) {
+ --surface:#000;--control:#000;--edge:#515158;
+}
+.amoled aside,.amoled #shell>header,.amoled #find,.amoled .switch,.amoled .columns,
+.amoled #details,.amoled #details .server-prefs,.amoled #player #status,
+.amoled #volumePanel,.amoled dialog,.amoled .brandPreview,.amoled .site-entry,
+.amoled #shieldDialog label,.amoled #updateDialog .releaseNotes,
+.amoled #accentPicker,.amoled #accentHex {background:#000}
+.amoled dialog,.amoled #volumePanel,.amoled .brandPreview,
+.amoled #find:not(:focus-within) {border-color:#494950}
+.amoled dialog::backdrop {background:#000b}
+.amoled .columns {border-color:var(--line)}
+.amoled #details {border-color:#47474e}
+.amoled #details .ep:not(.active):hover {background:var(--subtle)}
+.amoled .more:not(:hover) {background:#000;box-shadow:inset 0 0 0 1px #484850}
+.amoled #volumePanel button:not(:hover,[aria-pressed=true]) {background:#000;border-color:var(--edge)}
+.amoled .palette button[aria-pressed=true] {box-shadow:0 0 0 3px #000,0 0 0 5px var(--swatch)}
+.amoled :where(.filters,.pager) :is(select,input,button):where(:not(:hover,:focus,.reset,.on)),
+.amoled #sites .site-filters > * {background-color:#000;border-color:#484850}
+.amoled :is(.source-chips,.server-grid) button:where(:not(:hover,[aria-pressed=true])),
+.amoled #captions .adjust button:not(:hover) {background:#000;border-color:var(--edge)}
+.amoled #sites .site-next:not(:hover) {background:#000;box-shadow:inset 0 0 0 1px var(--edge)}

@@ -50,7 +50,7 @@ const openDirectory=(()=>{
      const part=document.createDocumentFragment()
      for(const site of matches.slice(start,start+40)){
        const line=el('div','site-entry'),key=site.urls[0]
-       const openAt=i=>chrome.webview.postMessage({site:{index:site.index,mirror:i,title,accent:appearance.accent}})
+       const openAt=i=>chrome.webview.postMessage({site:{index:site.index,mirror:i,title,accent:appearance.accent,amoled:appearance.amoled}})
        const launch=button('',()=>openAt(0),'site-launch')
        launch.title='Open '+key
        launch.append(el('strong','',site.name),el('small','',new URL(key).hostname),el('small','site-tags',[site.groups[0],...site.tags].join(' · ')))

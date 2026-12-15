@@ -11,7 +11,7 @@ partial class FrameWindow {
     // These sites have their own UI. Never give a site the app's host bridge or
     // local file mapping. Only a bundled directory entry can launch this window.
     record Site(string name,string[] urls);
-    record SiteRequest(int index,int mirror,string title,string? accent=null);
+    record SiteRequest(int index,int mirror,string title,string? accent=null,bool amoled=false);
     void ConnectSites(CoreWebView2 core,CoreWebView2Environment env) {
         Site[]? sites=null;
         core.WebMessageReceived+=(_,a)=>{
@@ -35,12 +35,13 @@ partial class FrameWindow {
     void OpenSite(Site site,SiteRequest request,CoreWebView2Environment environment) {
         var uri=test?new Uri("https://control.example/cover.svg"):new Uri(site.urls[request.mirror]);
         if(uri.Scheme!="https"||!uri.IsDefaultPort||uri.UserInfo.Length!=0)return;
-        var black=new SolidColorBrush(Color.FromRgb(10,10,12));
+        var black=request.amoled ? Brushes.Black : new SolidColorBrush(Color.FromRgb(10,10,12));
         var accent=new SolidColorBrush(request.accent is string color && System.Text.RegularExpressions.Regex.IsMatch(color, @"\A#[a-fA-F0-9]{6}\z")
             ? (Color)ColorConverter.ConvertFromString(color) : Color.FromRgb(195,255,83));
         var pane=new DockPanel{LastChildFill=true};
         var bar=new DockPanel{Height=50,Background=black};
-        var browser=new WebView2{DefaultBackgroundColor=System.Drawing.Color.FromArgb(255,10,10,12)};
+        var browser=new WebView2{DefaultBackgroundColor=request.amoled
+            ? System.Drawing.Color.Black : System.Drawing.Color.FromArgb(255,10,10,12)};
         var window=new Window{Owner=this,Title=site.name+"  ·  FRAME",Icon=Icon,
             WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=pane,Background=black,
             Width=Math.Min(ActualWidth,1380),Height=Math.Min(ActualHeight,900),MinWidth=680,MinHeight=430};
@@ -61,7 +62,8 @@ partial class FrameWindow {
         pane.Children.Add(browser);
         Button Control(string text,string label,Action action,Dock side=Dock.Left) {
             var b=new Button{Content=text,ToolTip=label,Padding=new Thickness(11,6,11,6),FontSize=14,
-                Background=new SolidColorBrush(Color.FromRgb(31,30,36)),BorderThickness=new Thickness(0),
+                Background=request.amoled ? black : new SolidColorBrush(Color.FromRgb(31,30,36)),
+                BorderBrush=Brushes.DimGray,BorderThickness=new Thickness(request.amoled ? 1 : 0),
                 Foreground=Brushes.White,VerticalAlignment=VerticalAlignment.Center,Margin=new Thickness(2,0,2,0)};
             b.Click+=(_,_)=>action();
             System.Windows.Automation.AutomationProperties.SetName(b,label);

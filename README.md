@@ -1,6 +1,6 @@
 # FRAME desktop build
 
-Open **Appearance** in the sidebar to preview eight accent presets or choose a custom color. Save applies the choice to this PC. Reset previews the default lime. Dark shades are lightened for readability. The Windows icon stays pink.
+Open **Appearance** in the sidebar to preview eight accent presets or choose a custom color. Turn on **AMOLED mode** for pure black app backgrounds with any accent. Videos, artwork and external websites keep their own colors. Save applies both choices to this PC. Reset previews the standard dark theme and lime accent. Dark accent shades are lightened for readability. The Windows icon stays pink.
 
 Run dist/Frame.exe with its neighbouring files in place. To rebuild on Windows with .NET 10 SDK, run `dotnet publish Frame -c Release -o dist`. The app uses Windows Desktop Runtime 10 and Microsoft Edge WebView2. No sign-in is needed. App history, preferences and web data live under %LOCALAPPDATA%/FrameDesktop/Profile.
 

@@ -5,6 +5,10 @@ const appearance=(()=>{
  const presets={Lime:'#c3ff53',Violet:'#a78bfa',Pink:'#ff509d',Coral:'#ff7968',Amber:'#ffbd55',Mint:'#4ee6b4',Sky:'#59caff',Blue:'#779bff'}
  const valid=s=>/^#[0-9a-f]{6}$/i.test(s)
  const key='frame.accent'
+ const blackKey='frame.amoled'
+ let savedBlack=localStorage.getItem(blackKey)==='true'
+ const setBlack=enabled=>document.documentElement.classList.toggle('amoled',enabled)
+ setBlack(savedBlack)
  let saved=localStorage.getItem(key)
  if(!valid(saved))saved=presets.Lime
  function readable(hex){
@@ -32,6 +36,10 @@ const appearance=(()=>{
    panel.setAttribute('aria-labelledby','appearanceTitle')
    panel.innerHTML=`<h2 id="appearanceTitle">Appearance</h2>
     <div class="brandPreview"></div>
+    <label class="blackMode">
+     <span>AMOLED mode<small id="blackHint">Use true black for app backgrounds</small></span>
+     <input id="amoledToggle" type="checkbox" role="switch" aria-label="AMOLED mode" aria-describedby="blackHint">
+    </label>
     <div class="accentLabel">Accent color <output id="accentName"></output></div>
     <div class="palette" role="group" aria-label="Accent presets"></div>
     <div class="customColor"><label for="accentPicker">Custom color</label>
@@ -43,7 +51,9 @@ const appearance=(()=>{
    const preview=panel.querySelector('.brandPreview')
    for(const svg of document.querySelectorAll('#brand svg'))preview.append(svg.cloneNode(true))
    const picker=$('#accentPicker'),hex=$('#accentHex'),saveColor=$('#accentSave')
-   const status=panel.querySelector('small')
+   const status=panel.querySelector('[role=status]')
+   const black=$('#amoledToggle')
+   black.onchange=()=>setBlack(black.checked)
    const swatches=Object.entries(presets).map(([name,color])=>{
      const swatch=button('',()=>choose(color))
      swatch.title=name
@@ -63,7 +73,7 @@ const appearance=(()=>{
      $('#accentName').textContent=swatches.find(item=>item.color===color)?.name||'Custom'
      status.textContent=readable(color)===color?'The Windows icon stays pink.':'This shade is lightened for contrast on dark backgrounds.'
    }
-   function show(){choose(saved);panel.showModal()}
+   function show(){black.checked=savedBlack;choose(saved);panel.showModal()}
    picker.oninput=()=>choose(picker.value)
    hex.oninput=()=>{
      const value='#'+hex.value.trim().replace(/^#/,'')
@@ -73,15 +83,26 @@ const appearance=(()=>{
      status.textContent='Enter six hex digits, for example #C3FF53.'
    }
    hex.onkeydown=e=>{if(e.key==='Enter')saveColor.click()}
-   $('#accentReset').onclick=()=>choose(presets.Lime)
+   $('#accentReset').onclick=()=>{
+     black.checked=false
+     setBlack(false)
+     choose(presets.Lime)
+   }
    $('#accentCancel').onclick=()=>panel.close()
-   panel.onclose=()=>apply(saved)
+   panel.onclose=()=>{apply(saved);setBlack(savedBlack)}
    saveColor.onclick=()=>{
-     try{localStorage.setItem(key,picker.value)}
-     catch{status.textContent='Could not save this color. Check local storage.';return}
+     try{
+       localStorage.setItem(blackKey,String(black.checked))
+       localStorage.setItem(key,picker.value)
+     }
+     catch{status.textContent='Could not save appearance. Check local storage.';return}
+     savedBlack=black.checked
      saved=picker.value
      panel.close()
    }
  })
- return {get accent(){return document.documentElement.style.getPropertyValue('--accent')}}
+ return {
+   get accent(){return document.documentElement.style.getPropertyValue('--accent')},
+   get amoled(){return document.documentElement.classList.contains('amoled')}
+ }
 })()

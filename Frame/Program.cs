@@ -24,10 +24,10 @@ partial class FrameWindow : Window {
         Height=Math.Min(940,SystemParameters.WorkArea.Height);
         MinWidth=840; MinHeight=560;
         WindowStartupLocation=WindowStartupLocation.CenterScreen;
-        Background=new SolidColorBrush(Color.FromRgb(10,10,12));
+        Background=Brushes.Black;
         ConfigureFrame();
         Content=view;
-        view.DefaultBackgroundColor=System.Drawing.Color.FromArgb(10,10,12);
+        view.DefaultBackgroundColor=System.Drawing.Color.Black;
         Loaded+=Start;
         Closed+=(_,_)=>view.Dispose();
     }

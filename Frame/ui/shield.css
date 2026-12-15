@@ -8,19 +8,19 @@ aside .railActions { margin-top:auto; flex:none }
  padding:14px; border:1px solid var(--edge); border-radius:12px;
  background:#1e1d22; font-weight:600; cursor:pointer
 }
-#shieldToggle {
+:is(#shieldToggle,#amoledToggle) {
  appearance:none; flex:none; width:42px; height:23px; margin:0;
  border-radius:16px; background:#58535e; cursor:pointer
 }
-#shieldToggle::before {
+:is(#shieldToggle,#amoledToggle)::before {
  content:""; display:block; width:17px; height:17px; margin:3px;
  background:white; border-radius:50%
 }
-#shieldToggle:checked { background:var(--accent) }
-#shieldToggle:checked::before { transform:translateX(19px) }
-#shieldToggle:disabled { opacity:.45; cursor:default }
+:is(#shieldToggle,#amoledToggle):checked { background:var(--accent) }
+:is(#shieldToggle,#amoledToggle):checked::before { transform:translateX(19px) }
+:is(#shieldToggle,#amoledToggle):disabled { opacity:.45; cursor:default }
 #shieldDialog footer { justify-content:flex-end; margin-top:20px }
 #shieldState { line-height:1.45; font-size:14px }
 @media(prefers-reduced-motion:no-preference){
- #shieldToggle::before { transition:transform 175ms var(--ease) }
+ :is(#shieldToggle,#amoledToggle)::before { transition:transform 175ms var(--ease) }
 }

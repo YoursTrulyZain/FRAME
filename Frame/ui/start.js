@@ -48,7 +48,13 @@ if(location.search==='?test'){
  }
  await init()
  const original=appearance.accent
+ const originalBlack=appearance.amoled
+ const toggle=$('#amoledToggle')
+ const isBlack=selector=>getComputedStyle($(selector)).backgroundColor==='rgb(0, 0, 0)'
  $('#appearance').click()
+ if(!toggle.checked)toggle.click()
+ await wait(250)
+ check(['body','aside','#shell>header','#find','#appearanceDialog','.brandPreview'].every(isBlack)&&appearance.accent===original,'AMOLED preview and independent accent')
  $('#appearanceDialog [aria-label="Violet"]').click()
  check(appearance.accent==='#a78bfa'&&availableSources({id:'tt0816692',moviedb_id:157336}).some(s=>s.embed.includes('primaryColor=a78bfa')),'Violet preview and player accent')
  const hex=$('#accentHex')
@@ -58,12 +64,13 @@ if(location.search==='?test'){
  $('#accentSave').click()
  await wait(50)
  check(localStorage.getItem('frame.accent')==='#23ffab'&&appearance.accent==='#23ffab','Save custom accent')
+ check(localStorage.getItem('frame.amoled')==='true'&&appearance.amoled,'Save AMOLED mode')
  $('#appearance').click()
  $('#accentReset').click()
- check(appearance.accent==='#c3ff53','Reset to lime')
+ check(appearance.accent==='#c3ff53'&&!appearance.amoled&&!isBlack('body'),'Reset to lime and standard dark')
  $('#accentCancel').click()
  await wait(50)
- check(appearance.accent==='#23ffab','Cancel reverts preview')
+ check(appearance.accent==='#23ffab'&&appearance.amoled,'Cancel reverts appearance preview')
  $('#appearance').click()
  hex.value=original;hex.oninput()
  $('#accentSave').click()
@@ -71,6 +78,7 @@ if(location.search==='?test'){
  const floor=entries.get('tt7914040')
  check(floor?.host==='Rob Lowe'&&tmdb(floor)==231730,'The Floor · FOX · Rob Lowe')
  await openDirectory(floor)
+ check(isBlack('#sites'),'AMOLED directory')
  const siteInput=$('#sites input')
  siteInput.value='m4uhd';siteInput.oninput()
  check($('#sites .site-launch strong')?.textContent==='M4uHD','Site directory search')
@@ -174,6 +182,7 @@ if(location.search==='?test'){
  check(getComputedStyle(back).backgroundColor==='rgb('+rgb+')'&&shell.inert,'Accent and player focus')
  $('#volumeButton').click()
  check($('#volumePanel').matches(':popover-open'),'Volume controls')
+ check(['#player','#player header','#volumePanel','#details'].every(isBlack),'AMOLED player and details')
  const child=el('iframe')
  child.srcdoc='<audio></audio>'
  const loaded=new Promise(resolve=>child.onload=resolve)
@@ -206,6 +215,11 @@ if(location.search==='?test'){
  log.push('Video '+$('video')?.currentTime+' '+$('video')?.readyState+' '+statusBox.textContent)
  stop()
  if(hot.length)log.push('Poster '+$('.art img')?.naturalWidth)
+ $('#appearance').click()
+ if(toggle.checked!==originalBlack)toggle.click()
+ $('#accentSave').click()
+ await wait(50)
+ check(appearance.amoled===originalBlack&&appearance.accent===original,'Restore appearance')
  const found=await catalogue('top/search=Severance');log.push('Search '+found[0]?.name);await inspect(entries.get('tt11280740'));log.push('Series '+chosen.videos?.length);navigate('Anime');await inspect(anime);await wait(2300);log.push('Badges '+[...document.querySelectorAll('.quality-badge')].slice(0,8).map(b=>b.textContent))
  }catch(e){log.push(e.stack)}
  chrome.webview.postMessage(log.join('\n'))
